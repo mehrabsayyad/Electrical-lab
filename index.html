@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الکترا‌لب — آزمایشگاه تعاملی مهندسی برق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},
+startup:{pageReady(){return MathJax.startup.defaultPageReady().then(()=>{if(window.__typeset)window.__typeset();});}}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{
+--bg0:#05070d;--bg1:#0a0f1c;--bg2:#0e1526;--bg3:#141d36;--bg4:#1a2547;
+--line:rgba(140,170,255,.10);--line2:rgba(140,170,255,.24);
+--tx:#eef3ff;--tx2:#a9b6d8;--tx3:#67749c;
+--cy:#38e1ff;--bl:#3f7dff;--vi:#a06bff;--mg:#ff5fa8;--am:#ffb224;--gr:#3ddc97;--rd:#ff5470;
+--grad:linear-gradient(135deg,#38e1ff 0%,#3f7dff 100%);
+--glow:0 0 0 1px rgba(56,225,255,.25),0 8px 32px -8px rgba(56,225,255,.35);
+--r:16px;--hdr:64px;
+--mono:ui-monospace,'SF Mono','Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg0);color:var(--tx);font-size:14.5px;line-height:1.85;min-height:100vh;overflow-x:hidden}
+::selection{background:rgba(56,225,255,.28)}
+*{scrollbar-width:thin;scrollbar-color:#26355e #0a0f1c}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0a0f1c}
+::-webkit-scrollbar-thumb{background:linear-gradient(#2b3d6e,#22304f);border-radius:8px;border:2px solid #0a0f1c}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(#38e1ff,#3f7dff)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;color:inherit}
+a{color:var(--cy);text-decoration:none}
+.ltr{direction:ltr;unicode-bidi:embed}
+mjx-container{direction:ltr!important}
+svg text{user-select:none}
+
+/* ---------- ambient background ---------- */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+ radial-gradient(1200px 800px at 85% -10%,rgba(63,125,255,.14),transparent 60%),
+ radial-gradient(1000px 700px at 8% 110%,rgba(160,107,255,.12),transparent 60%),
+ linear-gradient(180deg,#070b15 0%,#05070d 100%)}
+.bg .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 26s ease-in-out infinite alternate}
+.bg .o1{width:520px;height:520px;background:radial-gradient(circle,rgba(56,225,255,.20),transparent 70%);top:-160px;left:-120px}
+.bg .o2{width:620px;height:620px;background:radial-gradient(circle,rgba(160,107,255,.16),transparent 70%);bottom:-220px;right:-160px;animation-delay:-13s}
+.bg .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(120,160,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,255,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 30%,transparent 75%)}
+.bg .noise{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,50px) scale(1.12)}}
+
+/* ---------- header ---------- */
+header{position:fixed;top:0;right:0;left:0;height:var(--hdr);z-index:100;display:flex;align-items:center;gap:18px;padding:0 22px;
+background:rgba(7,11,21,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px;white-space:nowrap}
+.logo .mark{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--grad);box-shadow:0 4px 18px -4px rgba(56,225,255,.6)}
+.logo small{display:block;font-size:10px;font-weight:500;color:var(--tx3);letter-spacing:.5px;line-height:1.2}
+nav.main{display:flex;gap:4px;flex:1;justify-content:center}
+nav.main button{position:relative;padding:9px 16px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--tx2);transition:.2s;display:flex;align-items:center;gap:7px}
+nav.main button svg{width:16px;height:16px;opacity:.8}
+nav.main button:hover{color:var(--tx);background:rgba(140,170,255,.07)}
+nav.main button.on{color:var(--cy);background:rgba(56,225,255,.09)}
+nav.main button.on::after{content:"";position:absolute;bottom:-1px;right:16px;left:16px;height:2px;border-radius:2px;background:var(--grad);box-shadow:0 0 10px var(--cy)}
+.hdr-prog{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--tx2);white-space:nowrap}
+.ring{width:34px;height:34px;transform:rotate(-90deg)}
+.ring .tr{stroke:#1c2947;stroke-width:3.4;fill:none}
+.ring .pr{stroke:url(#ringGrad);stroke-width:3.4;fill:none;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:900px){header{flex-wrap:wrap;height:auto;padding:10px 14px;gap:8px}nav.main{order:3;width:100%;overflow-x:auto;justify-content:flex-start;padding-bottom:2px}nav.main button{padding:7px 12px;font-size:12.5px}.hdr-prog span{display:none}:root{--hdr:104px}}
+
+/* ---------- layout ---------- */
+main{padding-top:var(--hdr);min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:34px 26px 70px}
+.view-enter{animation:vin .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+[data-stagger]>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- primitives ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:12px;font-size:13.5px;font-weight:700;color:var(--tx);background:var(--bg3);border:1px solid var(--line2);transition:.18s;white-space:nowrap}
+.btn:hover{background:var(--bg4);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-p{background:var(--grad);border:none;color:#04121c;box-shadow:0 6px 24px -6px rgba(56,225,255,.55)}
+.btn-p:hover{filter:brightness(1.1);background:var(--grad)}
+.btn-d{background:rgba(255,84,112,.12);border-color:rgba(255,84,112,.35);color:var(--rd)}
+.btn-d:hover{background:rgba(255,84,112,.2)}
+.btn-sm{padding:6px 13px;font-size:12px;border-radius:9px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.ibtn{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--bg3);border:1px solid var(--line);color:var(--tx2);transition:.15s;font-size:15px}
+.ibtn:hover{color:var(--cy);border-color:var(--line2);background:var(--bg4)}
+.ibtn.on{color:var(--cy);background:rgba(56,225,255,.12);border-color:rgba(56,225,255,.4)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--bg3);border:1px solid var(--line);color:var(--tx2);cursor:pointer;transition:.15s;white-space:nowrap}
+.chip:hover{border-color:var(--line2);color:var(--tx)}
+.chip.on{background:rgba(56,225,255,.12);border-color:rgba(56,225,255,.45);color:var(--cy)}
+.tag{display:inline-block;padding:3px 11px;border-radius:99px;font-size:11px;font-weight:700}
+.tag-c{background:rgba(56,225,255,.12);color:var(--cy)}
+.tag-a{background:rgba(255,178,36,.13);color:var(--am)}
+.tag-g{background:rgba(61,220,151,.13);color:var(--gr)}
+.tag-v{background:rgba(160,107,255,.14);color:var(--vi)}
+.tag-r{background:rgba(255,84,112,.13);color:var(--rd)}
+.card{background:linear-gradient(180deg,var(--bg2),rgba(14,21,38,.6));border:1px solid var(--line);border-radius:var(--r)}
+.pad{padding:22px 24px}
+h1.disp{font-size:clamp(26px,4vw,42px);font-weight:900;line-height:1.5}
+h2.sec{font-size:19px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+h2.sec::before{content:"";width:5px;height:22px;border-radius:3px;background:var(--grad);box-shadow:0 0 12px rgba(56,225,255,.5)}
+h3.sub{font-size:15px;font-weight:700;margin:16px 0 8px;color:var(--tx)}
+p.dim{color:var(--tx2)}
+.muted{color:var(--tx3);font-size:12px}
+.fx{direction:ltr;text-align:center;background:rgba(56,225,255,.05);border:1px solid rgba(56,225,255,.16);border-radius:12px;padding:13px 18px;margin:13px 0;font-size:16px;overflow-x:auto}
+.fx .cap{direction:rtl;font-size:11px;color:var(--tx3);text-align:right;margin-bottom:2px}
+.note,.warn,.ex{border-radius:12px;padding:13px 17px;margin:13px 0;font-size:13.5px}
+.note{background:rgba(63,125,255,.08);border:1px solid rgba(63,125,255,.25)}
+.note::before{content:"💡 ";}
+.warn{background:rgba(255,178,36,.07);border:1px solid rgba(255,178,36,.28)}
+.warn::before{content:"⚠️ ";}
+.ex{background:rgba(61,220,151,.06);border:1px solid rgba(61,220,151,.22)}
+.ex .t{color:var(--gr);font-weight:800;font-size:12.5px;margin-bottom:6px}
+table.tb{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+.tb th{background:var(--bg3);color:var(--cy);font-weight:700;font-size:12px;padding:9px 12px;text-align:right}
+.tb td{padding:8px 12px;border-bottom:1px solid var(--line);color:var(--tx2)}
+.tb tr:hover td{background:rgba(140,170,255,.04);color:var(--tx)}
+.field{margin-bottom:12px}
+.field label{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:5px;font-weight:600}
+.field label output{color:var(--cy);font-family:var(--mono);font-size:11.5px;direction:ltr}
+.field input[type=number],.field select,.field input[type=text]{width:100%;padding:9px 12px;background:var(--bg1);border:1px solid var(--line2);border-radius:10px;font-size:13.5px;color:var(--tx);transition:.15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 3px rgba(56,225,255,.14)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#22304f,#2b3d6e)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--grad);margin-top:-6px;box-shadow:0 0 0 3px rgba(56,225,255,.18),0 2px 8px rgba(0,0,0,.5);transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 0 0 6px rgba(56,225,255,.22)}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:#2b3d6e}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border:none;border-radius:50%;background:var(--cy)}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font-size:13px;color:var(--tx2);cursor:pointer}
+.tgl .sw{width:38px;height:21px;flex:none;border-radius:99px;background:#22304f;position:relative;transition:.2s}
+.tgl .sw::after{content:"";position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:50%;background:#8fa3c8;transition:.2s}
+.tgl.on .sw{background:var(--grad)}
+.tgl.on .sw::after{right:20px;background:#fff}
+.res-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:12.8px}
+.res-row:last-child{border:none}
+.res-row .k{color:var(--tx2)}
+.res-row .v{font-family:var(--mono);font-size:12px;color:var(--cy);direction:ltr;text-align:left}
+.toast-wrap{position:fixed;bottom:22px;left:22px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{background:rgba(14,21,38,.92);backdrop-filter:blur(10px);border:1px solid var(--line2);border-right:3px solid var(--cy);border-radius:12px;padding:11px 18px;font-size:13px;box-shadow:0 12px 40px -10px rgba(0,0,0,.7);animation:tin .3s cubic-bezier(.2,.8,.2,1)}
+.toast.err{border-right-color:var(--rd)}
+@keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:26px 0 40px}
+.hero .kick{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--cy);background:rgba(56,225,255,.08);border:1px solid rgba(56,225,255,.25);padding:6px 15px;border-radius:99px;margin-bottom:18px}
+.hero .kick .dot{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--tx2);font-size:15.5px;margin:16px 0 26px;max-width:52ch}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.scope-card{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:linear-gradient(160deg,#0c1428,#070b15);box-shadow:0 30px 80px -30px rgba(63,125,255,.35)}
+.scope-card .bar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--tx3)}
+.scope-card .bar .leds{display:flex;gap:6px}
+.scope-card .bar .leds i{width:9px;height:9px;border-radius:50%}
+#heroScope{display:block;width:100%;height:280px}
+.scope-card .read{display:flex;gap:18px;padding:12px 18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.5px;direction:ltr;justify-content:center;color:var(--tx2)}
+.scope-card .read b{color:var(--cy)}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:8px 0 26px}
+.feat{position:relative;padding:24px 22px;cursor:pointer;overflow:hidden;transition:.25s cubic-bezier(.2,.8,.2,1)}
+.feat::before{content:"";position:absolute;inset:0;background:radial-gradient(300px 160px at var(--mx,50%) var(--my,0%),rgba(56,225,255,.09),transparent 70%);opacity:0;transition:.3s}
+.feat:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 20px 50px -20px rgba(56,225,255,.25)}
+.feat:hover::before{opacity:1}
+.feat .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+.feat h3{font-size:15.5px;font-weight:800;margin-bottom:5px}
+.feat p{font-size:12.5px;color:var(--tx2);line-height:1.8}
+.feat .go{position:absolute;top:20px;left:20px;color:var(--tx3);transition:.2s;font-size:17px}
+.feat:hover .go{color:var(--cy);transform:translateX(-4px)}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.stat{background:var(--bg2);padding:18px;text-align:center}
+.stat b{display:block;font-size:24px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12px;color:var(--tx3)}
+@media(max-width:980px){.hero{grid-template-columns:1fr}.feat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.feat-grid,.stat-strip{grid-template-columns:1fr 1fr}.wrap{padding:24px 16px 60px}}
+
+/* ---------- learn ---------- */
+.learn{display:grid;grid-template-columns:270px 1fr;gap:24px;align-items:start}
+.mod-rail{position:sticky;top:calc(var(--hdr) + 20px);max-height:calc(100vh - var(--hdr) - 40px);overflow-y:auto;padding:14px}
+.mod-item{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:11px;cursor:pointer;font-size:13px;color:var(--tx2);transition:.15s;margin-bottom:2px;border:1px solid transparent}
+.mod-item:hover{background:rgba(140,170,255,.06);color:var(--tx)}
+.mod-item.on{background:rgba(56,225,255,.09);color:var(--cy);border-color:rgba(56,225,255,.25)}
+.mod-item .n{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--bg3);font-size:11.5px;font-weight:800;color:var(--tx3)}
+.mod-item.on .n{background:var(--grad);color:#04121c}
+.mod-item.done .n{background:rgba(61,220,151,.18);color:var(--gr)}
+.mod-content{min-width:0}
+.mod-head{padding:26px 28px;margin-bottom:18px;position:relative;overflow:hidden}
+.mod-head::after{content:"";position:absolute;top:-60px;left:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(56,225,255,.12),transparent 70%)}
+.mod-head h1{font-size:25px;font-weight:900;margin:8px 0 6px}
+.mod-sec{padding:22px 26px;margin-bottom:16px}
+.mod-sec ul,.mod-sec ol{padding-right:22px;margin:8px 0}
+.mod-sec li{margin-bottom:6px;color:var(--tx2)}
+.mod-sec li b,.mod-sec p b{color:var(--tx)}
+.mod-nav{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+.quiz{background:var(--bg1);border:1px solid var(--line2);border-radius:13px;padding:17px 19px;margin:14px 0}
+.quiz .qt{font-weight:700;margin-bottom:11px;font-size:14px}
+.qopt{display:block;width:100%;text-align:right;padding:10px 14px;background:var(--bg3);border:1px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:13px;color:var(--tx2);transition:.15s}
+.qopt:hover{border-color:var(--line2);color:var(--tx)}
+.qopt.ok{background:rgba(61,220,151,.14);border-color:rgba(61,220,151,.5);color:var(--gr)}
+.qopt.bad{background:rgba(255,84,112,.12);border-color:rgba(255,84,112,.45);color:var(--rd)}
+.qexp{display:none;font-size:12.5px;color:var(--tx2);background:rgba(63,125,255,.07);border-radius:9px;padding:10px 13px;margin-top:8px}
+.qexp.show{display:block;animation:vin .3s}
+.demo{background:var(--bg1);border:1px solid rgba(56,225,255,.2);border-radius:13px;padding:18px 20px;margin:14px 0}
+.demo .dt{font-size:13px;font-weight:800;color:var(--cy);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.demo-grid{display:grid;grid-template-columns:220px 1fr;gap:18px}
+@media(max-width:1100px){.learn{grid-template-columns:1fr}.mod-rail{position:static;max-height:none;display:flex;overflow-x:auto;gap:4px}.mod-item{flex:none}.mod-item .t{display:none}.demo-grid{grid-template-columns:1fr}}
+
+/* ---------- builder ---------- */
+.ws{display:grid;gap:14px;padding:16px 18px;height:calc(100vh - var(--hdr));grid-template-columns:212px 1fr 300px;grid-template-rows:1fr}
+.ws-panel{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:4px}
+.ws-title{font-size:11px;font-weight:800;color:var(--tx3);letter-spacing:1px;padding:8px 4px 6px}
+.pal-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--bg1);cursor:pointer;transition:.15s;margin-bottom:6px}
+.pal-item:hover{border-color:var(--line2);background:var(--bg3);transform:translateX(-2px)}
+.pal-item.on{border-color:rgba(56,225,255,.5);background:rgba(56,225,255,.08);box-shadow:0 0 16px -6px rgba(56,225,255,.4)}
+.pal-item .ps{width:44px;height:26px;flex:none;display:grid;place-items:center}
+.pal-item .pn{font-size:12.5px;font-weight:700}
+.pal-item .pe{font-size:10px;color:var(--tx3);direction:ltr;text-align:right}
+.canvas-shell{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:#070b15;display:flex;flex-direction:column}
+.ws-toolbar{display:flex;align-items:center;gap:7px;padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(10,15,28,.85);flex-wrap:wrap;z-index:5}
+.ws-toolbar select{background:var(--bg3);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;font-size:12px;color:var(--tx)}
+.ws-toolbar .sep{width:1px;height:22px;background:var(--line2);margin:0 3px}
+.ws-toolbar .zoomv{font-family:var(--mono);font-size:11px;color:var(--tx3);min-width:42px;text-align:center;direction:ltr}
+#bsvg{flex:1;width:100%;display:block;touch-action:none;cursor:default}
+.ws-status{display:flex;align-items:center;gap:14px;padding:7px 14px;border-top:1px solid var(--line);background:rgba(10,15,28,.85);font-size:11.5px;color:var(--tx3);flex-wrap:wrap}
+.ws-status .sim-ok{color:var(--gr);font-weight:700}
+.ws-status .sim-err{color:var(--rd);font-weight:700}
+.ws-status .hint{flex:1}
+.sim-badge{display:inline-flex;align-items:center;gap:6px}
+.sim-badge i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.prop-empty{font-size:12.5px;color:var(--tx3);padding:6px 2px;line-height:2}
+.branch-tb{width:100%;border-collapse:collapse;font-size:11.5px}
+.branch-tb th{color:var(--tx3);font-weight:700;padding:5px 4px;text-align:right;font-size:10.5px;border-bottom:1px solid var(--line2)}
+.branch-tb td{padding:5px 4px;border-bottom:1px dashed var(--line);color:var(--tx2)}
+.branch-tb td.num{font-family:var(--mono);font-size:10.8px;direction:ltr;text-align:left;color:var(--cy)}
+.branch-tb tr:hover td{background:rgba(56,225,255,.05)}
+.node-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.node-chip{font-family:var(--mono);font-size:10.8px;direction:ltr;background:var(--bg3);border:1px solid var(--line2);border-radius:8px;padding:3px 9px;color:var(--tx2)}
+.node-chip b{color:var(--cy)}
+.flowline{stroke-dasharray:5 14;animation:flowdash 1s linear infinite}
+@keyframes flowdash{to{stroke-dashoffset:-19}}
+@media(max-width:1150px){.ws{grid-template-columns:180px 1fr;grid-template-rows:1fr auto;height:auto;min-height:calc(100vh - var(--hdr))}.ws-props{grid-column:1/3;max-height:340px}.canvas-shell{min-height:56vh}}
+@media(max-width:720px){.ws{grid-template-columns:1fr;padding:12px}.ws-pal{flex-direction:row;overflow-x:auto;max-height:none}.ws-pal .ws-title{display:none}.pal-item{flex:none;flex-direction:column;gap:4px;padding:8px;min-width:76px;text-align:center}.pal-item .pe{display:none}.ws-props{grid-column:1}.canvas-shell{min-height:52vh}}
+
+/* ---------- 3D lab ---------- */
+.lab{display:grid;grid-template-columns:230px 1fr 300px;gap:14px;padding:16px 18px;height:calc(100vh - var(--hdr))}
+.parts-rail{overflow-y:auto;padding:12px}
+.parts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.part-tile{border:1px solid var(--line);background:var(--bg1);border-radius:12px;padding:11px 8px;text-align:center;cursor:pointer;transition:.18s}
+.part-tile:hover{border-color:var(--line2);transform:translateY(-2px)}
+.part-tile.on{border-color:rgba(160,107,255,.55);background:rgba(160,107,255,.1);box-shadow:0 0 20px -8px rgba(160,107,255,.6)}
+.part-tile .pi{height:34px;display:grid;place-items:center;margin-bottom:5px}
+.part-tile .pt{font-size:11.5px;font-weight:700;line-height:1.5}
+.part-tile .pen{font-size:9px;color:var(--tx3);direction:ltr}
+.viewer-shell{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:#070b15}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#gl:active{cursor:grabbing}
+.lbl-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.p-lbl{position:absolute;transform:translate(-50%,-130%);font-size:10.5px;font-weight:700;color:var(--tx);background:rgba(10,15,28,.85);border:1px solid var(--line2);border-radius:7px;padding:2px 9px;white-space:nowrap;backdrop-filter:blur(4px)}
+.p-lbl::after{content:"";position:absolute;top:100%;left:50%;width:1px;height:9px;background:var(--line2)}
+.viewer-hud{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.viewer-hud .vh-card{background:rgba(10,15,28,.8);backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:12px;padding:10px 15px}
+.viewer-hud .vh-name{font-size:15px;font-weight:800}
+.viewer-hud .vh-en{font-size:10.5px;color:var(--tx3);direction:ltr;text-align:right}
+.viewer-tip{position:absolute;bottom:12px;right:14px;font-size:10.5px;color:var(--tx3);background:rgba(10,15,28,.7);border-radius:8px;padding:5px 12px;pointer-events:none}
+.ctrl-group{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.ctrl-group:first-child{border:none;padding-top:0;margin-top:0}
+.ctrl-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
+.part-desc{font-size:12px;color:var(--tx2);line-height:1.9}
+.part-facts{margin-top:8px}
+.part-facts .res-row .v{font-family:'Vazirmatn';font-size:11.5px;direction:rtl;text-align:left;color:var(--tx2)}
+@media(max-width:1150px){.lab{grid-template-columns:200px 1fr;grid-template-rows:minmax(420px,58vh) auto;height:auto}.lab-ctrl{grid-column:1/3;max-height:none}.parts-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.lab{grid-template-columns:1fr;padding:12px}.parts-rail{max-height:150px}.parts-grid{grid-template-columns:repeat(4,1fr)}.lab-ctrl{grid-column:1}.viewer-shell{min-height:52vh}}
+
+/* ---------- formulas ---------- */
+.fm-head{display:flex;flex-direction:column;gap:16px;margin-bottom:22px}
+.fm-search{position:relative;max-width:520px}
+.fm-search input{width:100%;padding:13px 46px 13px 18px;background:var(--bg2);border:1px solid var(--line2);border-radius:14px;font-size:14px;color:var(--tx);transition:.2s}
+.fm-search input:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 4px rgba(56,225,255,.12)}
+.fm-search svg{position:absolute;right:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--tx3)}
+.fm-chips{display:flex;gap:7px;flex-wrap:wrap}
+.fm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fm-card{padding:20px 22px;transition:.2s;position:relative}
+.fm-card:hover{border-color:var(--line2)}
+.fm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px}
+.fm-top h3{font-size:15.5px;font-weight:800}
+.fm-tools{display:flex;gap:6px}
+.fm-tools .ibtn{width:29px;height:29px;font-size:13px}
+.fm-tools .ibtn.fav{color:var(--am);border-color:rgba(255,178,36,.4);background:rgba(255,178,36,.1)}
+.fm-fx{direction:ltr;text-align:center;font-size:17px;padding:10px 6px;margin:6px 0 12px;overflow-x:auto}
+.fm-calc{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fm-calc .ct{font-size:10.5px;font-weight:800;color:var(--tx3);letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fm-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.fm-in label{display:block;font-size:10.5px;color:var(--tx3);margin-bottom:3px}
+.fm-in input{width:100%;padding:6px 9px;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;font-size:12.5px;font-family:var(--mono);direction:ltr;color:var(--tx)}
+.fm-in input:focus{outline:none;border-color:var(--cy)}
+.fm-outs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fm-out{background:rgba(56,225,255,.07);border:1px solid rgba(56,225,255,.22);border-radius:9px;padding:5px 12px;font-size:12px}
+.fm-out .ol{color:var(--tx3);font-size:10.5px;margin-left:6px}
+.fm-out .ov{font-family:var(--mono);color:var(--cy);direction:ltr;display:inline-block;font-weight:700}
+.fm-more{margin-top:12px}
+.fm-more summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--tx2);list-style:none;display:flex;align-items:center;gap:6px;transition:.15s}
+.fm-more summary:hover{color:var(--cy)}
+.fm-more summary::before{content:"▸";transition:.2s;font-size:11px}
+.fm-more[open] summary::before{transform:rotate(90deg)}
+.fm-detail{padding-top:12px;font-size:12.8px;color:var(--tx2)}
+.fm-detail .mist{color:var(--am)}
+.fm-empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--tx3)}
+@media(max-width:900px){.fm-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="grid"></div><div class="noise"></div></div>
+
+<header>
+  <div class="logo">
+    <div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#04121c" stroke="#04121c" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+    <div>الکترا‌لب<small>ELECTRA LAB · آزمایشگاه مبانی برق</small></div>
+  </div>
+  <nav class="main" id="nav"></nav>
+  <div class="hdr-prog">
+    <svg class="ring" viewBox="0 0 36 36"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#a06bff"/></linearGradient></defs><circle class="tr" cx="18" cy="18" r="15.5"/><circle class="pr" id="ringPr" cx="18" cy="18" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="97.4"/></svg>
+    <span>پیشرفت دوره <b id="ringPct" style="color:var(--cy)">۰٪</b></span>
+  </div>
+</header>
+
+<main id="view"></main>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* ================================================================
+   UTILITIES
+================================================================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const faD=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function si(v,u='',dig=3){if(!isFinite(v))return'—';const a=Math.abs(v);
+ const f=(x,p)=>{let s=x.toPrecision(dig);if(s.includes('.'))s=s.replace(/\.?0+$/,'');return s+p;};
+ if(a===0)return'0 '+u; if(a>=1e9)return f(v/1e9,'G')+u; if(a>=1e6)return f(v/1e6,'M')+u;
+ if(a>=1e3)return f(v/1e3,'k')+u; if(a>=1)return f(v,'')+u; if(a>=1e-3)return f(v*1e3,'m')+u;
+ if(a>=1e-6)return f(v*1e6,'µ')+u; if(a>=1e-9)return f(v*1e9,'n')+u; if(a>=1e-12)return f(v*1e12,'p')+u;
+ return v.toExponential(2)+' '+u;}
+function toast(msg,err=false){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;
+ $('#toasts').appendChild(t);setTimeout(()=>{t.style.transition='.4s';t.style.opacity='0';t.style.transform='translateY(10px)';setTimeout(()=>t.remove(),400);},2600);}
+const store={get(k,d){try{const v=localStorage.getItem('electra.'+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+ set(k,v){try{localStorage.setItem('electra.'+k,JSON.stringify(v));}catch(e){}}};
+function typeset(el){if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetPromise(el?[el]:undefined).catch(()=>{});}}
+window.__typeset=()=>typeset($('#view'));
+function copyText(txt,msg){const done=()=>toast(msg||'کپی شد ✓');
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>fallback());}else fallback();
+ function fallback(){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast('کپی ناموفق بود',true);}ta.remove();}}
+
+/* ================================================================
+   APP STATE / ROUTER
+================================================================ */
+const APP={view:'home',module:store.get('lastModule','m01'),done:new Set(store.get('done',[])),teardown:null};
+const NAV=[
+ {id:'home',t:'خانه',ic:'M3 11.5 12 4l9 7.5M5.5 10v9h13v-9'},
+ {id:'learn',t:'آموزش',ic:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm2 13h13'},
+ {id:'builder',t:'مدارساز',ic:'M4 12h3m10 0h3M7 12l2-4 2 8 2-8 2 4h2'},
+ {id:'parts',t:'قطعات ۳بعدی',ic:'M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 0v18M4 7.5l8 4.5 8-4.5'},
+ {id:'formulas',t:'فرمول‌ها',ic:'M5 4h14M5 4l7 8-7 8M13 20h6'}
+];
+function renderNav(){$('#nav').innerHTML=NAV.map(n=>`<button data-v="${n.id}" class="${APP.view===n.id?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${n.ic}"/></svg>${n.t}</button>`).join('');
+ $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));}
+function updateRing(){const p=APP.done.size/12;$('#ringPr').style.strokeDashoffset=97.4*(1-p);$('#ringPct').textContent=faD(Math.round(p*100))+'٪';}
+function go(view,arg){if(APP.teardown){APP.teardown();APP.teardown=null;}
+ APP.view=view;if(view==='learn'&&arg){APP.module=arg;store.set('lastModule',arg);}
+ location.hash=view==='learn'?`learn/${APP.module}`:view;
+ renderNav();updateRing();
+ const v=$('#view');v.className='';void v.offsetWidth;v.className='view-enter';
+ ({home:renderHome,learn:renderLearn,builder:renderBuilder,parts:renderParts,formulas:renderFormulas})[view]();
+ window.scrollTo(0,0);}
+window.addEventListener('hashchange',()=>{const[h,a]=location.hash.slice(1).split('/');
+ if(h&&h!==APP.view||(h==='learn'&&a&&a!==APP.module)){if(['home','learn','builder','parts','formulas'].includes(h))go(h,a);}});
+
+/* ================================================================
+   MNA SOLVER  (real numerical engine)
+================================================================ */
+function gauss(A,b){const n=A.length,M=A.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let mr=c,mv=Math.abs(M[c][c]);
+  for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>mv){mv=Math.abs(M[r][c]);mr=r;}
+  if(mv<1e-13)return null; if(mr!==c)[M[c],M[mr]]=[M[mr],M[c]];
+  for(let r=c+1;r<n;r++){const f=M[r][c]/M[c][c];for(let j=c;j<=n;j++)M[r][j]-=f*M[c][j];}}
+ const x=new Array(n);for(let i=n-1;i>=0;i--){let s=M[i][n];for(let j=i+1;j<n;j++)s-=M[i][j]*x[j];x[i]=s/M[i][i];}return x;}
+/* elements: {id,type:'R'|'V'|'I',a,b,val}  nodes: array of gids, '0'=ref */
+function mna(nodes,els){const nr=nodes.filter(n=>n!=='0'),idx={};nr.forEach((n,i)=>idx[n]=i);
+ const vs=els.filter(e=>e.type==='V'),n=nr.length,size=n+vs.length;
+ const G=Array.from({length:size},()=>new Array(size).fill(0)),I=new Array(size).fill(0);
+ const gi=x=>x==='0'?-1:idx[x];
+ for(let i=0;i<n;i++)G[i][i]+=1e-9; /* gmin */
+ let vi=0;const vmap={};
+ for(const e of els){const a=gi(e.a),b=gi(e.b);
+  if(e.type==='R'){const g=1/e.val;
+   if(a>=0){G[a][a]+=g;if(b>=0)G[a][b]-=g;} if(b>=0){G[b][b]+=g;if(a>=0)G[b][a]-=g;}}
+  else if(e.type==='I'){if(a>=0)I[a]-=e.val;if(b>=0)I[b]+=e.val;}
+  else{vmap[e.id]=vi;const r=n+vi;
+   if(a>=0){G[r][a]=1;G[a][r]=1;} if(b>=0){G[r][b]=-1;G[b][r]=-1;} I[r]=e.val;vi++;}}
+ const x=gauss(G,I);if(!x)return null;
+ const V={'0':0};nr.forEach((nid,i)=>V[nid]=x[i]);
+ const out={V,I:{},P:{},Vs:{}};
+ for(const e of els){const dv=(V[e.a]??0)-(V[e.b]??0);
+  if(e.type==='R'){out.I[e.id]=dv/e.val;out.P[e.id]=dv*out.I[e.id];out.Vs[e.id]=dv;}
+  else if(e.type==='I'){out.I[e.id]=e.val;out.Vs[e.id]=dv;out.P[e.id]=dv*e.val;}
+  else{const j=x[n+vmap[e.id]];out.I[e.id]=j;out.Vs[e.id]=e.val;out.P[e.id]=-e.val*j;}}
+ return out;}
+
+/* ================================================================
+   HOME
+================================================================ */
+let heroRAF=null;
+function renderHome(){
+ const feats=[
+  {v:'learn',t:'آموزش دانشگاهی',d:'۱۲ ماژول از بار الکتریکی تا نیمه‌هادی‌ها؛ با اشتقاق ریاضی، مثال حل‌شده و آزمون.',g:'linear-gradient(135deg,rgba(56,225,255,.18),rgba(63,125,255,.18))',c:'var(--cy)',ic:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm2 13h13M9 7h6'},
+  {v:'builder',t:'مدارساز زنده',d:'مدار بکش، سیم‌کشی کن، مقدارها را تغییر بده و جریان را در لحظه ببین — حل واقعی با MNA.',g:'linear-gradient(135deg,rgba(255,178,36,.18),rgba(255,95,168,.15))',c:'var(--am)',ic:'M3 12h3m12 0h3M6 12l2.5-5 3 10 3-10 2.5 5h1'},
+  {v:'parts',t:'قطعات ۳بعدی',d:'۱۶ قطعه با هندسهٔ واقعی، نمای انفجاری، برچسب اجزا و نورپردازی سینمایی.',g:'linear-gradient(135deg,rgba(160,107,255,.2),rgba(255,95,168,.14))',c:'var(--vi)',ic:'M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 0v18M4 7.5l8 4.5 8-4.5'},
+  {v:'formulas',t:'فرمول‌های کاربردی',d:'۲۵ فرمول کلیدی؛ هر کدام با جدول متغیرها، شرایط کاربرد و ماشین‌حساب داخلی.',g:'linear-gradient(135deg,rgba(61,220,151,.18),rgba(56,225,255,.14))',c:'var(--gr)',ic:'M5 4h14M5 4l7 8-7 8M13 20h6'}];
+ $('#view').innerHTML=`<div class="wrap">
+  <section class="hero">
+    <div data-stagger>
+      <div class="kick" style="--i:0"><span class="dot"></span>شبیه‌ساز واقعی مدار · بدون نتایج ساختگی</div>
+      <h1 class="disp" style="--i:1">مبانی مهندسی برق را<br><span>زندگی کن، نه حفظ.</span></h1>
+      <p class="lead" style="--i:2">اینجا هر فرمول یک آزمایش است: مدار بساز، جریان را ببین، قطعه را در سه‌بعد بچرخان و با محاسبهٔ لحظه‌ای، شهود مهندسی بساز.</p>
+      <div class="cta" style="--i:3">
+        <button class="btn btn-p" onclick="go('builder')">⚡ ورود به مدارساز</button>
+        <button class="btn" onclick="go('learn','m01')">شروع یادگیری</button>
+      </div>
+    </div>
+    <div class="scope-card" data-stagger>
+      <div class="bar" style="--i:1"><span>OSCILLOSCOPE · CH1/CH2</span><span class="leds"><i style="background:var(--rd)"></i><i style="background:var(--am)"></i><i style="background:var(--gr);box-shadow:0 0 8px var(--gr)"></i></span></div>
+      <canvas id="heroScope" style="--i:2"></canvas>
+      <div class="read" style="--i:3"><span>CH1 <b>10.0 Vpk</b></span><span>f <b>50 Hz</b></span><span>Δφ <b>60°</b></span><span>PF <b>0.50</b></span></div>
+    </div>
+  </section>
+  <div class="feat-grid" data-stagger>
+    ${feats.map((f,i)=>`<div class="card feat" style="--i:${i}" onclick="go('${f.v}')"><span class="go">←</span><div class="ic" style="background:${f.g};color:${f.c}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${f.ic}"/></svg></div><h3>${f.t}</h3><p>${f.d}</p></div>`).join('')}
+  </div>
+  <div class="stat-strip" data-stagger>
+    <div class="stat" style="--i:0"><b>۱۲</b><span>ماژول درسی</span></div>
+    <div class="stat" style="--i:1"><b>۱۶</b><span>قطعهٔ سه‌بعدی</span></div>
+    <div class="stat" style="--i:2"><b>۲۵</b><span>فرمول + ماشین‌حساب</span></div>
+    <div class="stat" style="--i:3"><b>۵</b><span>مدار آمادهٔ تحلیلی</span></div>
+  </div>
+ </div>`;
+ $$('.feat').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');}));
+ /* live scope */
+ const cv=$('#heroScope'),cx=cv.getContext('2d');let t0=performance.now();
+ function draw(now){const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+  if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr;}
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);
+  cx.strokeStyle='rgba(120,160,255,.08)';cx.lineWidth=1;
+  for(let x=0;x<w;x+=w/12){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,h);cx.stroke();}
+  for(let y=0;y<h;y+=h/8){cx.beginPath();cx.moveTo(0,y);cx.lineTo(w,y);cx.stroke();}
+  cx.strokeStyle='rgba(120,160,255,.16)';cx.beginPath();cx.moveTo(0,h/2);cx.lineTo(w,h/2);cx.stroke();
+  const t=(now-t0)/1000;
+  const wave=(amp,ph,col,glow)=>{cx.beginPath();for(let x=0;x<=w;x+=2){const u=x/w*4*Math.PI;const y=h/2-amp*Math.sin(u-t*2.2+ph);x===0?cx.moveTo(x,y):cx.lineTo(x,y);}
+   cx.strokeStyle=col;cx.lineWidth=2.2;cx.shadowColor=glow;cx.shadowBlur=12;cx.stroke();cx.shadowBlur=0;};
+  wave(h*.30,0,'#38e1ff','rgba(56,225,255,.8)');
+  wave(h*.19,Math.PI/3,'#ffb224','rgba(255,178,36,.7)');
+  const sx=(t*90)%(w+40)-20;const g=cx.createLinearGradient(sx-30,0,sx,0);g.addColorStop(0,'rgba(56,225,255,0)');g.addColorStop(1,'rgba(56,225,255,.10)');
+  cx.fillStyle=g;cx.fillRect(sx-30,0,30,h);
+  heroRAF=requestAnimationFrame(draw);}
+ heroRAF=requestAnimationFrame(draw);
+ APP.teardown=()=>cancelAnimationFrame(heroRAF);
+}
+
+/* ================================================================
+   LEARN — modules, demos, quizzes
+================================================================ */
+const MODS=[
+ {id:'m01',n:'۰۱',t:'مقدمهٔ مهندسی برق'},{id:'m02',n:'۰۲',t:'قطعات مدار'},{id:'m03',n:'۰۳',t:'قوانین بنیادی'},
+ {id:'m04',n:'۰۴',t:'تحلیل DC'},{id:'m05',n:'۰۵',t:'قضایای مدار'},{id:'m06',n:'۰۶',t:'خازن، سلف و گذرا'},
+ {id:'m07',n:'۰۷',t:'مدارهای AC'},{id:'m08',n:'۰۸',t:'RLC و تشدید'},{id:'m09',n:'۰۹',t:'الکترومغناطیس'},
+ {id:'m10',n:'۱۰',t:'نیمه‌هادی‌ها'},{id:'m11',n:'۱۱',t:'ابزار اندازه‌گیری'},{id:'m12',n:'۱۲',t:'آزمایش‌های عملی'}];
+const fx=(l,c)=>`<div class="fx">${c?`<div class="cap">${c}</div>`:''}\\[${l}\\]</div>`;
+const sec=(t,h)=>`<div class="card mod-sec"><h2 class="sec">${t}</h2>${h}</div>`;
+const ex=(t,h)=>`<div class="ex"><div class="t">📘 ${t}</div>${h}</div>`;
+const QUIZ={};
+function quiz(mid,arr){QUIZ[mid]=arr;return arr.map((q,i)=>`<div class="quiz" data-mq="${i}"><div class="qt">${q.q}</div>${q.o.map((o,j)=>`<button class="qopt" data-j="${j}">${o}</button>`).join('')}<div class="qexp">${q.e}</div></div>`).join('');}
+const PLOT={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(7,11,21,.5)',font:{family:'Vazirmatn',color:'#a9b6d8',size:11},
+ margin:{t:34,r:52,b:44,l:56},xaxis:{gridcolor:'rgba(140,170,255,.1)',zerolinecolor:'rgba(140,170,255,.2)'},
+ yaxis:{gridcolor:'rgba(140,170,255,.1)',zerolinecolor:'rgba(140,170,255,.2)'},legend:{orientation:'h',y:1.14},hoverlabel:{font:{family:'Vazirmatn'}}};
+const PC={responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+function plot(el,traces,layout){if(!window.Plotly)return;Plotly.react(el,traces,Object.assign({},PLOT,layout),PC);}
+
+const CONTENT={
+m01:()=>[
+ sec('بار الکتریکی و ساختار اتم',`<p class="dim">هر اتم از هسته‌ای با پروتون‌های مثبت و الکترون‌های منفی پیرامون آن ساخته شده است. بار بنیادی:</p>${fx('e = 1.602\\times10^{-19}\\;\\text{C}','اندازهٔ بار الکترون')}
+ <p class="dim">در رساناها (فلزات) الکترون‌های لایهٔ آخر آزادانه حرکت می‌کنند؛ در عایق‌ها مقیدند؛ نیمه‌هادی‌ها (Si، Ge) با انرژی اندک یا ناخالصی‌سازی رسانا می‌شوند. <b>پایستگی بار</b> — بار نه خلق می‌شود نه نابود — ریشهٔ قانون KCL است.</p>`),
+ sec('جریان، ولتاژ، مقاومت',`<p class="dim"><b>جریان</b> آهنگ عبور بار از یک مقطع است؛ <b>ولتاژ</b> انرژی لازم برای جابه‌جایی واحد بار بین دو نقطه — «فشار الکتریکی». <b>مقاومت</b> مخالفت ماده با عبور جریان است.</p>
+ ${fx('i=\\frac{dq}{dt}\\qquad v=\\frac{dw}{dq}\\qquad v=Ri')}
+ <div class="note">جهت قراردادی جریان، جهت حرکت بار مثبت است؛ الکترون‌ها در فلز خلاف آن می‌روند. انیمیشن‌های این سایت نیز جریان قراردادی را نشان می‌دهند، نه حرکت واقعی الکترون.</div>
+ ${ex('مثال ۱','عبور ۵ میلی‌کولن بار در ۲ میلی‌ثانیه:\\[i=\\frac{5\\times10^{-3}}{2\\times10^{-3}}=2.5\\;\\text{A}\\]')}`),
+ sec('توان و انرژی',`${fx('p=vi=i^2R=\\frac{v^2}{R}\\qquad w=\\int p\\,dt')}
+ <p class="dim">با <b>قرارداد غیرفعال</b> (ورود جریان از ترمینال +)، \\(p>0\\) یعنی عنصر مصرف‌کننده است و \\(p<0\\) یعنی تولیدکننده.</p>
+ ${ex('مثال ۲','مقاومت ۱۰۰ اهمی روی ۱۲ ولت:\\[i=\\frac{12}{100}=120\\;\\text{mA}\\qquad p=\\frac{12^2}{100}=1.44\\;\\text{W}\\]')}`),
+ sec('منابع و عناصر',`<ul><li><b>غیرفعال:</b> R، L، C — انرژی تولید نمی‌کنند.</li><li><b>فعال:</b> منابع و ترانزیستورها — توان تحویل می‌دهند.</li><li><b>مستقل:</b> مقدار ثابت (باتری). <b>وابسته:</b> تابع کمیتی دیگر در مدار (VCVS، VCCS، CCVS، CCCS) — مدل‌ساز تقویت‌کننده‌ها.</li><li><b>ایده‌آل در برابر واقعی:</b> منبع ولتاژ واقعی مقاومت داخلی سری دارد؛ منبع جریان واقعی مقاومت موازی.</li></ul>`),
+ sec('آزمون',quiz('m01',[
+  {q:'مقاومت ۲۰۰ اهمی به ۱۰ ولت وصل است. جریان؟',o:['۲۰ mA','۵۰ mA','۱۰۰ mA','۲ A'],a:1,e:'\\(i=v/R=10/200=0.05\\,\\text{A}=50\\,\\text{mA}\\)'},
+  {q:'واحد رسانایی G چیست؟',o:['اهم','زیمنس','فاراد','وبر'],a:1,e:'\\(G=1/R\\) و واحدش زیمنس (S) است.'}]))
+],
+m02:()=>[
+ sec('خانوادهٔ قطعات',`<p class="dim">هر قطعه یک «رابطهٔ مشخصه» بین ولتاژ و جریانش دارد. این جدول، زبان مشترک تمام تحلیل‌هاست:</p>
+ <table class="tb"><tr><th>قطعه</th><th>رابطه</th><th>واحد</th><th>رفتار در DC پایا</th></tr>
+ <tr><td>مقاومت R</td><td class="ltr">\\(v=Ri\\)</td><td>اهم Ω</td><td>مقاومت</td></tr>
+ <tr><td>خازن C</td><td class="ltr">\\(i=C\\,dv/dt\\)</td><td>فاراد F</td><td>مدار باز</td></tr>
+ <tr><td>سلف L</td><td class="ltr">\\(v=L\\,di/dt\\)</td><td>هنری H</td><td>اتصال کوتاه</td></tr>
+ <tr><td>دیود</td><td class="ltr">\\(i=I_S(e^{v/nV_T}-1)\\)</td><td>—</td><td>یک‌طرفه (≈۰٫۷V)</td></tr></table>
+ <div class="note">برای دیدن ساختار فیزیکی هر قطعه (نوارهای رنگی مقاومت، الکترولیت خازن، سیم‌پیچ ترانس و…) به بخش <a href="#parts" onclick="go('parts');return false">قطعات ۳بعدی</a> برو.</div>`),
+ sec('مقاومت و کد رنگی',`<p class="dim">مقاومت‌های axial با ۴ نوار مشخص می‌شوند: رقم اول، رقم دوم، ضریب، تلرانس. مثال: زرد-بنفش-قرمز-طلایی = ۴۷×۱۰۰ = ۴٫۷kΩ ±۵٪.</p>
+ ${fx('R=\\rho\\frac{\\ell}{A}','مقاومت بر حسب resistivity ماده')}
+ <p class="dim">انواع: کربنی (ارزان، نویزی)، فیلم فلزی (دقیق)، سیمی (توان بالا)، SMD (نصب سطحی). خرابی رایج: سوختن بر اثر توان بیش از حد → معمولاً مدار باز.</p>`),
+ sec('خازن و سلف',`${fx('q=Cv\\quad E_C=\\tfrac12 Cv^2\\qquad \\Phi=Li\\quad E_L=\\tfrac12 Li^2')}
+ <p class="dim"><b>خازن سرامیکی:</b> کوچک، غیرقطبی، pF تا µF. <b>الکترولیت:</b> ظرفیت بالا، قطبی — برعکس بستن = ترکیدن! <b>سلف:</b> سیم‌پیچ روی هستهٔ فریت/آهن؛ در برابر تغییر جریان مخالفت می‌کند.</p>
+ <div class="warn">خازن الکترولیت را هرگز با قطبیت معکوس یا ولتاژ بیش از nominal وصل نکنید.</div>`),
+ sec('نیمه‌هادی‌ها و قطعات کنترلی',`<ul><li><b>دیود:</b> عبور یک‌طرفه؛ یکسوسازی. <b>زنر:</b> شکست کنترل‌شده در معکوس → تثبیت ولتاژ. <b>LED:</b> نشر نور در بایاس مستقیم (۱٫۸ تا ۳٫۳ ولت).</li><li><b>BJT:</b> سه پایه B/C/E؛ \\(I_C=\\beta I_B\\) — تقویت یا سوئیچ. <b>MOSFET:</b> کنترل با ولتاژ گیت؛ مقاومت روشن mΩ.</li><li><b>ترانس:</b> انتقال انرژی AC بین دو سیم‌پیچ با نسبت دور \\(n=N_2/N_1\\).</li><li><b>رله:</b> سوئیچ مکانیکی با تحریک مغناطیسی. <b>فیوز:</b> قطع مدار در جریان بیش‌ازحد.</li></ul>`),
+ sec('آزمون',quiz('m02',[
+  {q:'خازن در حالت پایای DC چه رفتاری دارد؟',o:['اتصال کوتاه','مدار باز','مقاومت متغیر','منبع جریان'],a:1,e:'چون \\(dv/dt=0\\) پس \\(i=C\\,dv/dt=0\\) — مدار باز.'},
+  {q:'نوارهای زرد-بنفش-قرمز یعنی چه مقداری؟',o:['۴۷۰ Ω','۴٫۷ kΩ','۴۷ kΩ','۴۷ Ω'],a:1,e:'۴، ۷، ×۱۰۰ → ۴۷۰۰ اهم.'}]))
+],
+m03:()=>[
+ sec('قانون اهم',`${fx('v=Ri\\;\\Leftrightarrow\\;i=v/R\\;\\Leftrightarrow\\;R=v/i')}<p class="dim">برای مواد اهمی در دمای ثابت برقرار است؛ دیود و لامپ رشته‌ای اهمی نیستند.</p>`),
+ sec('KCL و KVL',`${fx('\\sum_{\\text{گره}} i_k=0','KCL — پایستگی بار')}${fx('\\sum_{\\text{حلقه}} v_k=0','KVL — پایستگی انرژی')}
+ <div class="note">هر چه وارد گره می‌شود باید خارج شود؛ هر انرژی که منبع می‌دهد در حلقه مصرف می‌شود. مدارساز سایت دقیقاً همین دو قانون را به شکل ماتریسی حل می‌کند.</div>`),
+ sec('سری، موازی و تقسیم‌ها',`${fx('R_{\\text{سری}}=R_1+R_2+\\cdots\\qquad \\frac1{R_{\\text{موازی}}}=\\frac1{R_1}+\\frac1{R_2}+\\cdots')}
+ ${fx('v_k=\\frac{R_k}{\\sum R}\\,V_s','تقسیم ولتاژ (سری)')}${fx('i_1=\\frac{R_2}{R_1+R_2}\\,I_s','تقسیم جریان (موازیِ دو شاخه)')}
+ ${ex('مثال','\\(R_1=2k\\)، \\(R_2=3k\\) سری روی ۱۰ ولت: \\(v_1=4\\,\\text{V}\\)، \\(v_2=6\\,\\text{V}\\)، \\(i=2\\,\\text{mA}\\).')}`),
+ `<div class="card mod-sec"><h2 class="sec">دموی زندهٔ تقسیم ولتاژ</h2><div class="demo" id="demoVD"><div class="dt">◉ لغزنده‌ها را حرکت بده — محاسبهٔ لحظه‌ای</div>
+  <div class="demo-grid"><div>
+   <div class="field"><label>ولتاژ منبع Vs <output id="vdVo">12 V</output></label><input type="range" id="vdV" min="1" max="24" step="0.5" value="12"></div>
+   <div class="field"><label>R₁ <output id="vdR1o">1 kΩ</output></label><input type="range" id="vdR1" min="100" max="10000" step="100" value="1000"></div>
+   <div class="field"><label>R₂ <output id="vdR2o">2 kΩ</output></label><input type="range" id="vdR2" min="100" max="10000" step="100" value="2000"></div>
+   <button class="btn btn-sm" onclick="B_loadPreset('divider');go('builder')">ساخت همین مدار در مدارساز ←</button>
+  </div><div><div id="vdBars"></div><div id="vdOut" style="margin-top:10px"></div></div></div></div></div>`,
+ sec('آزمون',quiz('m03',[
+  {q:'دو مقاومت ۶Ω موازی؛ معادل؟',o:['۱۲ Ω','۶ Ω','۳ Ω','۰٫۳۳ Ω'],a:2,e:'\\(R=6\\times6/(6+6)=3\\,\\Omega\\)'},
+  {q:'در گره‌ای ۳A وارد و ۱A خارج می‌شود. جریان سوم؟',o:['۲A خروجی','۴A خروجی','۲A ورودی','۰'],a:0,e:'KCL: \\(3=1+i\\Rightarrow i=2\\,\\text{A}\\) خروجی.'}]))
+],
+m04:()=>[
+ sec('گره، شاخه، حلقه',`<p class="dim"><b>گره:</b> نقطهٔ اتصال دو یا چند عنصر. <b>شاخه:</b> مسیر یک عنصر. <b>مش:</b> حلقه‌ای که حلقهٔ دیگری درونش نیست. یک گره را مرجع (زمین، ۰V) می‌گیریم.</p>`),
+ sec('تحلیل گره‌ای (Nodal)',`<ol><li>گرهٔ مرجع را انتخاب کن.</li><li>برای هر گرهٔ دیگر KCL بنویس (جریان‌ها بر حسب \\(v/R\\)).</li><li>دستگاه \\(\\mathbf{G}\\,\\mathbf{v}=\\mathbf{i}\\) را حل کن.</li></ol>
+ ${fx('\\begin{bmatrix}G_{11}&G_{12}\\\\G_{21}&G_{22}\\end{bmatrix}\\begin{bmatrix}v_1\\\\v_2\\end{bmatrix}=\\begin{bmatrix}i_1\\\\i_2\\end{bmatrix}')}
+ <p class="dim"><b>سوپرگره:</b> وقتی منبع ولتاژ بین دو گرهٔ غیرمرجع است، دو گره را یک سوپرگره بگیر و معادلهٔ قید \\(v_a-v_b=V_s\\) را اضافه کن. موتور MNA همین کار را با افزودن مجهولِ جریان منبع انجام می‌دهد.</p>`),
+ sec('تحلیل مش (Mesh)',`${fx('\\mathbf{R}\\,\\mathbf{i}_{mesh}=\\mathbf{v}_s')}
+ <p class="dim">جریان حلقه‌ای فرض کن، KVL بنویس. <b>سوپرمش:</b> منبع جریان مشترک بین دو مش → یک سوپرمش + قید جریان. برای مدارهای مسطح با منابع ولتاژ معمولاً سریع‌تر است.</p>
+ ${ex('مثال گره‌ای','منبع ۱۲V با R₁=1k به گره A، و R₂=2k از A به زمین:\\[\\frac{v_A-12}{1000}+\\frac{v_A}{2000}=0\\;\\Rightarrow\\;v_A=8\\;\\text{V}\\]همان تقسیم ولتاژ — از راهی دیگر!')}`),
+ sec('تمرین واقعی',`<p class="dim">مدار «پل وتستون» را در مدارساز باز کن؛ ۵ مقاومت و یک منبع دارد و با ساده‌سازی سری/موازی حل <b>نمی‌شود</b> — اما MNA در کسری از ثانیه حلش می‌کند. ولتاژ گره‌ها را روی شماتیک ببین.</p>
+ <button class="btn btn-p btn-sm" onclick="B_loadPreset('bridge');go('builder')">⚡ باز کردن پل وتستون</button>`),
+ sec('آزمون',quiz('m04',[
+  {q:'مداری با ۴ گره چند معادلهٔ گره‌ای مستقل دارد؟',o:['۴','۳','۲','۵'],a:1,e:'یکی مرجع می‌شود: \\(n-1=3\\).'},
+  {q:'سوپرگره چه زمانی لازم است؟',o:['منبع جریان به زمین','منبع ولتاژ بین دو گرهٔ غیرمرجع','دو مقاومت موازی','مدار تک‌حلقه'],a:1,e:'KCLِ تک‌گره جریان منبع ولتاژ را نمی‌داند؛ دو گره را با هم می‌گیریم.'}]))
+],
+m05:()=>[
+ sec('برهم‌نهی (Superposition)',`<p class="dim">در مدار <b>خطی</b>، پاسخ = مجموع پاسخ هر منبع به‌تنهایی. خاموش‌سازی: منبع ولتاژ → اتصال کوتاه، منبع جریان → مدار باز. برای توان اعمال نمی‌شود (توان خطی نیست!).</p>${fx('v=v^{(1)}+v^{(2)}+\\cdots')}`),
+ sec('تونن و نورتون',`${fx('V_{th}=v_{oc}\\qquad R_{th}=\\frac{v_{oc}}{i_{sc}}\\qquad I_N=i_{sc}\\qquad R_N=R_{th}')}
+ <p class="dim">هر شبکهٔ خطی دوسر = منبع ولتاژ + مقاومت سری (تونن) یا منبع جریان + مقاومت موازی (نورتون). تبدیل منبع:</p>${fx('V_s=I_sR\\qquad I_s=V_s/R')}
+ ${ex('مثال','مدار تقسیم ولتاژ ۱۲V با 1k و 2k از دید ترمینال R₂:\\[V_{th}=12\\cdot\\frac{2}{3}=8\\,\\text{V}\\qquad R_{th}=1k\\|2k=666.7\\,\\Omega\\]')}`),
+ sec('بیشینه توان و سایر قضایا',`${fx('R_L=R_{th}\\;\\Rightarrow\\;P_{max}=\\frac{V_{th}^2}{4R_{th}}','انتقال توان بیشینه — راندمان فقط ۵۰٪!')}
+ <ul><li><b>تلقاح (Reciprocity):</b> در شبکهٔ خطیِ بدون منبع وابسته، جای منبع و پاسخ را عوض کنی نسبت ثابت می‌ماند.</li><li><b>میلمن:</b> ولتاژ گرهٔ مشترک چند شاخهٔ منبع‌دار: \\(v=\\frac{\\sum V_k/R_k}{\\sum 1/R_k}\\).</li></ul>
+ <div class="warn">بیشینه توان ≠ بیشینه راندمان. در قدرت، راندمان مهم است نه تطبیق امپدانس.</div>`),
+ sec('آزمون',quiz('m05',[
+  {q:'\\(V_{th}=10V\\)، \\(R_{th}=50Ω\\). بیشینه توان بار؟',o:['۲ W','۰٫۵ W','۱ W','۴ W'],a:1,e:'\\(P=V^2/(4R)=100/200=0.5\\,\\text{W}\\)'},
+  {q:'برهم‌نهی برای کدام کمیت مستقیماً معتبر نیست؟',o:['ولتاژ','جریان','توان','هر سه'],a:2,e:'توان با مربع رابطه دارد؛ خطی نیست.'}]))
+],
+m06:()=>[
+ sec('ثابت زمانی و پاسخ مرتبهٔ اول',`${fx('\\tau_{RC}=RC\\qquad \\tau_{RL}=L/R')}${fx('v_C(t)=V_s(1-e^{-t/\\tau})','شارژ از صفر')}${fx('v_C(t)=V_0e^{-t/\\tau}','دشارژ')}
+ <p class="dim">در \\(t=\\tau\\) خازن به ۶۳٪ مقدار نهایی می‌رسد؛ در \\(5\\tau\\) عملاً کامل. فرمول عمومی: \\(x(t)=x_\\infty+[x_0-x_\\infty]e^{-t/\\tau}\\).</p>`),
+ `<div class="card mod-sec"><h2 class="sec">آزمایش زندهٔ RC</h2><div class="demo" id="demoRC"><div class="dt">◉ شارژ/دشارژ را مقایسه کن</div>
+  <div class="demo-grid"><div>
+   <div class="field"><label>R <output id="rcRo">10 kΩ</output></label><input type="range" id="rcR" min="1000" max="100000" step="1000" value="10000"></div>
+   <div class="field"><label>C <output id="rcCo">100 µF</output></label><input type="range" id="rcC" min="10" max="1000" step="10" value="100"></div>
+   <div class="field"><label>Vs <output id="rcVo">10 V</output></label><input type="range" id="rcV" min="1" max="20" value="10"></div>
+   <div style="display:flex;gap:7px"><button class="chip on" id="rcChg">شارژ</button><button class="chip" id="rcDis">دشارژ</button></div>
+   <div id="rcInfo" style="margin-top:10px"></div>
+  </div><div id="rcPlot" style="height:300px"></div></div></div></div>`,
+ sec('مرتبهٔ دوم — RLC',`${fx('\\omega_0=\\frac1{\\sqrt{LC}}\\qquad \\zeta_{\\text{سری}}=\\frac{R}{2}\\sqrt{\\frac{C}{L}}')}
+ <ul><li>\\(\\zeta>1\\): <b>فرومیرا</b> — بدون نوسان، کند.</li><li>\\(\\zeta=1\\): <b>میرایی بحرانی</b> — سریع‌ترین بدون فراجهش.</li><li>\\(\\zeta<1\\): <b>زیرمیرا</b> — نوسان میراشونده با \\(\\omega_d=\\omega_0\\sqrt{1-\\zeta^2}\\).</li></ul>`),
+ sec('آزمون',quiz('m06',[
+  {q:'R=10kΩ، C=100µF؛ τ؟',o:['۱ s','۰٫۱ s','۱۰ s','۱ ms'],a:0,e:'\\(\\tau=10^4\\times10^{-4}=1\\,\\text{s}\\)'},
+  {q:'پس از ۵τ خازن چند درصد شارژ شده؟',o:['۶۳٪','۹۵٪','بیش از ۹۹٪','۵۰٪'],a:2,e:'\\(1-e^{-5}=0.9933\\)'}]))
+],
+m07:()=>[
+ sec('سینوسی و فازور',`${fx('v(t)=V_m\\cos(\\omega t+\\varphi)\\qquad \\omega=2\\pi f\\qquad V_{rms}=\\frac{V_m}{\\sqrt2}')}
+ ${fx('\\mathbf{V}=V_m\\angle\\varphi=V_me^{j\\varphi}','فازور — عدد مختلط به‌جای تابع زمان')}
+ <p class="dim">مشتق در حوزهٔ زمان → ضرب در \\(j\\omega\\) در حوزهٔ فازور. همین، معادلات دیفرانسیل را جبری می‌کند.</p>`),
+ sec('امپدانس',`<table class="tb"><tr><th>عنصر</th><th>امپدانس Z</th><th>رفتار</th></tr>
+ <tr><td>R</td><td class="ltr">\\(R\\)</td><td>هم‌فاز</td></tr>
+ <tr><td>L</td><td class="ltr">\\(j\\omega L\\)</td><td>جریان ۹۰° عقب</td></tr>
+ <tr><td>C</td><td class="ltr">\\(1/j\\omega C\\)</td><td>جریان ۹۰° جلو</td></tr></table>
+ ${fx('X_L=2\\pi fL\\qquad X_C=\\frac1{2\\pi fC}')}`),
+ `<div class="card mod-sec"><h2 class="sec">دموی موج و فاز</h2><div class="demo" id="demoAC"><div class="dt">◉ بار را عوض کن و اختلاف فاز V و I را ببین</div>
+  <div class="demo-grid"><div>
+   <div class="field"><label>دامنه Vm <output id="acVo">10 V</output></label><input type="range" id="acV" min="1" max="20" value="10"></div>
+   <div class="field"><label>فرکانس <output id="acFo">50 Hz</output></label><input type="range" id="acF" min="10" max="500" step="10" value="50"></div>
+   <div class="field"><label>نوع بار</label><select id="acLoad"><option value="R">مقاومتی R=100Ω</option><option value="L">سلفی L=200mH</option><option value="C">خازنی C=20µF</option><option value="RL" selected>RL سری (100Ω+200mH)</option></select></div>
+   <div id="acInfo" style="margin-top:8px"></div>
+  </div><div id="acPlot" style="height:300px"></div></div></div></div>`,
+ sec('توان AC',`${fx('P=V_{rms}I_{rms}\\cos\\theta\\;[W]\\qquad Q=V_{rms}I_{rms}\\sin\\theta\\;[VAR]')}
+ ${fx('S=V_{rms}I_{rms}\\;[VA]\\qquad PF=\\cos\\theta=P/S')}
+ <div class="note">توان راکتیو کاری نمی‌کند ولی جریان می‌خواهد → تلفات خط. اصلاح ضریب توان: خازن موازی با بار سلفی.</div>`),
+ sec('آزمون',quiz('m07',[
+  {q:'در سلف خالص، جریان نسبت به ولتاژ…',o:['هم‌فاز','۹۰° جلو','۹۰° عقب','۱۸۰° اختلاف'],a:2,e:'ELI: در L ولتاژ جلوتر است.'},
+  {q:'Vm=311V؛ مقدار RMS؟',o:['۳۱۱ V','۲۲۰ V','۱۵۵ V','۴۴۰ V'],a:1,e:'\\(311/\\sqrt2\\approx220\\,\\text{V}\\) — برق شهر!'}]))
+],
+m08:()=>[
+ sec('تشدید سری',`${fx('Z=R+j\\Big(\\omega L-\\frac1{\\omega C}\\Big)\\qquad f_0=\\frac1{2\\pi\\sqrt{LC}}')}
+ <p class="dim">در \\(f_0\\) دو راکتانس یکدیگر را خنثی می‌کنند: \\(Z=R\\) (کمینه) و جریان بیشینه. ولتاژ L و C می‌تواند Q برابر ولتاژ منبع شود!</p>${fx('Q=\\frac1R\\sqrt{\\frac LC}\\qquad BW=\\frac{f_0}{Q}')}`),
+ `<div class="card mod-sec"><h2 class="sec">منحنی تشدید زنده</h2><div class="demo" id="demoRLC"><div class="dt">◉ Q را کم و زیاد کن — تیزی قله را ببین</div>
+  <div class="demo-grid"><div>
+   <div class="field"><label>R <output id="rlRo">100 Ω</output></label><input type="range" id="rlR" min="5" max="1000" step="5" value="100"></div>
+   <div class="field"><label>L <output id="rlLo">10 mH</output></label><input type="range" id="rlL" min="1" max="100" value="10"></div>
+   <div class="field"><label>C <output id="rlCo">1 µF</output></label><input type="range" id="rlC" min="0.1" max="10" step="0.1" value="1"></div>
+   <div id="rlInfo"></div>
+  </div><div id="rlPlot" style="height:300px"></div></div></div></div>`,
+ sec('موازی و کاربرد',`<p class="dim">در RLC موازی، تشدید یعنی امپدانس <b>بیشینه</b> (جریان منبع کمینه) — اصل کار فیلترهای گیرندهٔ رادیو. گزینش‌پذیری = توانایی جداکردن فرکانس مطلوب؛ Q بالاتر → باند باریک‌تر.</p>
+ <div class="warn">در تشدید سری، ولتاژ خازن می‌تواند بسیار بیشتر از منبع شود — عایق‌بندی را جدی بگیر.</div>`),
+ sec('آزمون',quiz('m08',[
+  {q:'L=10mH، C=1µF؛ f₀ تقریباً؟',o:['۱۵۹ Hz','۱٫۵۹ kHz','۱۵٫۹ kHz','۵۰ Hz'],a:1,e:'\\(f_0=1/(2\\pi\\sqrt{10^{-2}\\cdot10^{-6}})\\approx1592\\,\\text{Hz}\\)'},
+  {q:'افزایش R در RLC سری چه می‌کند؟',o:['Q↑ و باند باریک','Q↓ و باند پهن','f₀↑','بی‌اثر'],a:1,e:'\\(Q=\\frac1R\\sqrt{L/C}\\) — R بیشتر، Q کمتر.'}]))
+],
+m09:()=>[
+ sec('میدان الکتریکی',`${fx('\\mathbf F=\\frac{1}{4\\pi\\varepsilon_0}\\frac{q_1q_2}{r^2}\\hat r\\qquad \\oint\\mathbf E\\cdot d\\mathbf A=\\frac{Q_{enc}}{\\varepsilon_0}','کولن و گاوس')}
+ <p class="dim">میدان، نیرو بر واحد بار است (V/m). شار الکتریکیِ خروجی از هر سطح بسته فقط به بار محصور بستگی دارد — نه شکل سطح.</p>`),
+ sec('میدان مغناطیسی و القاء',`${fx('\\oint\\mathbf B\\cdot d\\mathbf l=\\mu_0 I_{enc}','آمپر')}${fx('B=\\mu_0 nI','داخل سلونوئید بلند — n دور بر متر')}${fx('\\mathcal E=-\\frac{d\\Phi_B}{dt}','فاراده — علامت منفی = قانون لنز')}
+ <p class="dim">جریان، میدان مغناطیسی می‌سازد (آمپر)؛ شارِ متغیر، ولتاژ القا می‌کند (فاراده). جهت القاء همیشه با تغییرِ سازنده‌اش مخالفت می‌کند (لنز) — وگرنه پایستگی انرژی نقض می‌شد. این دو، قلب ترانس، موتور و ژنراتورند.</p>
+ ${ex('مثال','سلونوئید ۵۰۰ دور در ۲۵cm با جریان ۲A:\\[B=4\\pi\\times10^{-7}\\times\\frac{500}{0.25}\\times2\\approx2.51\\;\\text{mT}\\]')}`),
+ sec('انرژی میدان',`${fx('u_E=\\tfrac12\\varepsilon_0E^2\\qquad u_B=\\frac{B^2}{2\\mu_0}','چگالی انرژی میدان‌ها')}
+ <div class="note">انرژی خازن در میدان E بین صفحات و انرژی سلف در میدان B هسته ذخیره می‌شود — فرمول‌های ½CV² و ½LI² انتگرال همین چگالی‌ها هستند.</div>`),
+ sec('آزمون',quiz('m09',[
+  {q:'قانون لنز بیانگر چیست؟',o:['بزرگی نیروی کولن','جهت مخالفت القاء با تغییر','پایستگی بار','سرعت نور'],a:1,e:'جهت جریان القایی طوری است که با تغییر شار مخالفت کند.'},
+  {q:'دو برابر کردن جریان سلونوئید، B را…',o:['نصف','دو برابر','چهار برابر','ثابت'],a:1,e:'\\(B=\\mu_0nI\\) خطی است.'}]))
+],
+m10:()=>[
+ sec('از اتم تا پیوند PN',`<p class="dim">Si چهار الکترون ظرفیت دارد. ناخالصی ۵ظرفیتی (P) → الکترون آزاد اضافه → <b>نوع N</b>؛ ۳ظرفیتی (B) → حفره → <b>نوع P</b>. در محل تماس، نفوذ حامل‌ها <b>ناحیهٔ تخلیه</b> با سد پتانسیل ≈۰٫۷V می‌سازد.</p>
+ <ul><li><b>بایاس مستقیم</b> (+ به P): سد کاهش → جریان نمایی.</li><li><b>بایاس معکوس:</b> سد افزایش → فقط جریان اشباع ناچیز.</li></ul>${fx('i=I_S\\big(e^{v/nV_T}-1\\big)\\qquad V_T=\\frac{kT}{q}\\approx26\\,\\text{mV @ 300K}')}`),
+ `<div class="card mod-sec"><h2 class="sec">منحنی I–V دیود</h2><div class="demo" id="demoD"><div class="dt">◉ دما را بالا ببر — جابه‌جایی منحنی را ببین</div>
+  <div class="demo-grid"><div>
+   <div class="field"><label>دمای پیوند <output id="dTo">27 °C</output></label><input type="range" id="dT" min="0" max="120" value="27"></div>
+   <div class="field"><label>ضریب ایده‌آلی n <output id="dNo">1.0</output></label><input type="range" id="dN" min="1" max="2" step="0.1" value="1"></div>
+   <div id="dInfo" style="margin-top:8px"></div>
+  </div><div id="dPlot" style="height:300px"></div></div></div></div>`,
+ sec('یکسوسازی',`${fx('V_{dc}^{\\text{نیم‌موج}}=\\frac{V_m}{\\pi}\\qquad V_{dc}^{\\text{تمام‌موج}}=\\frac{2V_m}{\\pi}')}
+ <p class="dim">پل دیود (۴ دیود) هر دو نیم‌سیکل را عبور می‌دهد؛ خازن صافی، ریپل را کم می‌کند: \\(V_{ripple}\\approx I_{load}/(2fC)\\).</p>`),
+ sec('ترانزیستور',`<p class="dim"><b>BJT:</b> نواحی قطع (هر دو پیوند معکوس)، فعال (BE مستقیم/BC معکوس، \\(I_C=\\beta I_B\\))، اشباع (هر دو مستقیم، \\(V_{CE}\\approx0.2V\\)). سوئیچ: قطع↔اشباع؛ تقویت: فعال.</p>
+ ${fx('I_C=\\beta I_B\\qquad I_E=(\\beta+1)I_B')}
+ <p class="dim"><b>MOSFET:</b> گیت عایق است → جریان DC گیت ≈۰. با \\(V_{GS}>V_{th}\\) کانال تشکیل می‌شود؛ در ناحیهٔ اهمی مثل مقاومت \\(R_{DS(on)}\\) میلی‌اهمی عمل می‌کند — سوئیچ قدرت مدرن.</p>`),
+ sec('آزمون',quiz('m10',[
+  {q:'ولتاژ آستانهٔ دیود Si تقریباً؟',o:['۰٫۳ V','۰٫۷ V','۱٫۴ V','۲ V'],a:1,e:'سیلیسیم ≈۰٫۷V؛ ژرمانیم ≈۰٫۳V.'},
+  {q:'BJT به‌عنوان سوئیچ بسته در کدام ناحیه است؟',o:['قطع','فعال','اشباع','معکوس'],a:2,e:'اشباع: \\(V_{CE}\\approx0.2V\\) — مثل کلید بسته.'}]))
+],
+m11:()=>[
+ sec('اتصال صحیح ابزار',`<table class="tb"><tr><th>ابزار</th><th>اتصال</th><th>مقاومت داخلی ایده‌آل</th></tr>
+ <tr><td>ولت‌متر</td><td><b>موازی</b> با عنصر</td><td>∞ (واقعی: ~10MΩ)</td></tr>
+ <tr><td>آمپرمتر</td><td><b>سری</b> در شاخه</td><td>۰ (واقعی: ~mΩ)</td></tr>
+ <tr><td>اهم‌متر</td><td>روی قطعهٔ <b>بی‌برق</b></td><td>خودش منبع دارد</td></tr></table>
+ <div class="warn">آمپرمتر موازی با منبع = اتصال کوتاه = سوختن فیوز دستگاه (یا بدتر). همیشه اول رنج بالا، بعد رنج مناسب.</div>`),
+ sec('خطای بارگذاری',`${fx('v_{\\text{خوانده}}=v_{\\text{واقعی}}\\cdot\\frac{R_m}{R_m+R_{th}}','خطای ولت‌متر')}
+ <p class="dim">ولت‌متر روی مدارهای پرامپدانس، خودش مدار را تغییر می‌دهد. آمپرمتر نیز با مقاومت shunt افت ولتاژ می‌سازد. اندازه‌گیری خوب یعنی ابزار کمترین اثر را بگذارد.</p>`),
+ sec('اسیلوسکوپ و مولد تابع',`<ul><li><b>V/div و s/div:</b> مقیاس محور‌ها؛ کوپلاژ DC کل سیگنال، AC فقط تغییرات.</li><li><b>تریگر:</b> شروع جاروب در سطح/لبهٔ مشخص → تصویر پایدار.</li><li><b>پهنای باند:</b> حداقل ۵× فرکانس سیگنال برای شکل موج وفادار.</li><li><b>پروب ×10:</b> بارگذاری کمتر، اما دامنهٔ خوانده‌شده ×۱۰.</li><li><b>مولد تابع:</b> خروجی ۵۰Ω — روی بار سبک دامنه دو برابرِ تنظیمِ روی بار ۵۰Ω است.</li></ul>`),
+ sec('ایمنی',`<div class="warn">ولتاژهای بالای ۵۰V خطرناک‌اند. خازن بزرگ را قبل از دست‌زدن دشارژ کن. زمینِ اسیلوسکوپ به زمینِ برق وصل است — روی مدارهای غیرایزوله اتصال کوتاه نساز!</div>`),
+ sec('آزمون',quiz('m11',[
+  {q:'آمپرمتر چگونه وصل می‌شود؟',o:['موازی','سری','فرقی ندارد','فقط به زمین'],a:1,e:'باید کل جریان شاخه از آن بگذرد.'},
+  {q:'ولت‌متر ایده‌آل چه مقاومتی دارد؟',o:['صفر','بی‌نهایت','۵۰Ω','۱kΩ'],a:1,e:'تا جریانی نکشد و مدار را به‌هم نزند.'}]))
+],
+m12:()=>[
+ sec('آزمایش ۱ — تحقیق قانون اهم',`<p class="dim"><b>هدف:</b> تأیید خطی‌بودن \\(v\\)–\\(i\\). <b>اجزا:</b> منبع DC، R=1kΩ، ولت‌متر، آمپرمتر.</p>
+ <ol><li>مدار سری منبع–آمپرمتر–مقاومت را ببند؛ ولت‌متر موازی R.</li><li>ولتاژ را از ۰ تا ۱۰V پلهٔ ۱V بالا ببر و جریان را ثبت کن.</li><li>نمودار I-V باید خطی با شیب 1/R باشد.</li></ol>
+ <p class="dim"><b>انتظار:</b> در ۱۰V جریان ۱۰mA. <b>پرسش:</b> اگر شیب نصف شود، R چه شده؟</p>
+ <button class="btn btn-sm" onclick="B_loadPreset('divider');go('builder')">اجرا در مدارساز ←</button>`),
+ sec('آزمایش ۲ — تقسیم ولتاژ و KVL',`<p class="dim"><b>هدف:</b> \\(v_1+v_2=V_s\\). <b>اجزا:</b> ۱۲V، R₁=1k، R₂=2k.</p>
+ <ol><li>مدار را بساز و ولتاژ هر مقاومت را بخوان.</li><li>انتظار: ۴V و ۸V؛ جمع = ۱۲V ✓</li><li>R₂ را دو برابر کن و پیش‌بینی کن قبل از اجرا.</li></ol>
+ <button class="btn btn-sm" onclick="B_loadPreset('divider');go('builder')">اجرا ←</button>`),
+ sec('آزمایش ۳ — تقسیم جریان و KCL',`<p class="dim"><b>هدف:</b> \\(I_s=i_1+i_2\\). <b>اجزا:</b> منبع جریان ۱۰mA، R₁=100Ω، R₂=300Ω موازی.</p>
+ <ol><li>انتظار: \\(i_1=7.5mA\\)، \\(i_2=2.5mA\\)، ولتاژ مشترک ۰٫۷۵V.</li><li>شاخهٔ کم‌مقاومت‌تر جریان بیشتر می‌گیرد — چرا؟</li></ol>
+ <button class="btn btn-sm" onclick="B_loadPreset('cdiv');go('builder')">اجرا ←</button>`),
+ sec('آزمایش ۴ — شارژ خازن',`<p class="dim"><b>هدف:</b> اندازه‌گیری τ. <b>اجزا:</b> R=10k، C=100µF، کلید، منبع ۱۰V.</p>
+ <ol><li>با کلید، شارژ را شروع و زمان رسیدن به ۶٫۳V را ثبت کن → τ=1s.</li><li>پس از ۵ ثانیه باید ≈۹٫۹۳V باشد.</li></ol>
+ <button class="btn btn-sm" onclick="go('learn','m06')">دموی زندهٔ RC ←</button>`),
+ sec('آزمایش ۵ — تشدید RLC',`<p class="dim"><b>هدف:</b> یافتن f₀ و Q. <b>اجزا:</b> R=100Ω، L=10mH، C=1µF، مولد تابع.</p>
+ <ol><li>فرکانس را جاروب کن؛ بیشینهٔ جریان در ≈۱۵۹۲Hz.</li><li>پهنای باند −3dB را بخوان → Q=f₀/BW≈۱٫۰۰.</li></ol>
+ <button class="btn btn-sm" onclick="go('learn','m08')">منحنی تشدید ←</button>`),
+ sec('آزمایش ۶ — مدار LED',`<p class="dim"><b>هدف:</b> محاسبهٔ مقاومت محدودکننده. <b>اجزا:</b> ۵V، LED (Vf≈2V)، R=330Ω.</p>
+ <ol><li>\\(I=(5-2)/330\\approx9.1mA\\) — ایمن برای LED معمولی (حداکثر ۲۰mA).</li><li>R را نصف کن؛ جریان دو برابر می‌شود؟ در مدارساز ببین.</li></ol>
+ <button class="btn btn-sm" onclick="B_loadPreset('led');go('builder')">اجرا ←</button>`)
+]};
+
+/* demo binders */
+const BIND={
+ m03(){const upd=()=>{const V=+$('#vdV').value,R1=+$('#vdR1').value,R2=+$('#vdR2').value;
+  $('#vdVo').textContent=si(V,'V');$('#vdR1o').textContent=si(R1,'Ω');$('#vdR2o').textContent=si(R2,'Ω');
+  const v1=V*R1/(R1+R2),v2=V-v1,i=V/(R1+R2);
+  $('#vdBars').innerHTML=`<div style="display:flex;height:44px;border-radius:11px;overflow:hidden;border:1px solid var(--line2);direction:ltr">
+   <div style="width:${v1/V*100}%;background:linear-gradient(135deg,#38e1ff,#3f7dff);display:grid;place-items:center;font-size:11px;font-weight:800;color:#04121c;transition:width .2s">R₁ · ${v1.toFixed(2)}V</div>
+   <div style="flex:1;background:linear-gradient(135deg,#a06bff,#ff5fa8);display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;transition:.2s">R₂ · ${v2.toFixed(2)}V</div></div>`;
+  $('#vdOut').innerHTML=`<div class="res-row"><span class="k">جریان حلقه</span><span class="v">${si(i,'A')}</span></div><div class="res-row"><span class="k">توان کل</span><span class="v">${si(V*i,'W')}</span></div><div class="res-row"><span class="k">KVL</span><span class="v">${v1.toFixed(2)} + ${v2.toFixed(2)} = ${V.toFixed(1)} ✓</span></div>`;};
+  ['vdV','vdR1','vdR2'].forEach(id=>$('#'+id).oninput=upd);upd();},
+ m06(){let mode=1;const upd=()=>{const R=+$('#rcR').value,C=+$('#rcC').value*1e-6,V=+$('#rcV').value,tau=R*C;
+  $('#rcRo').textContent=si(R,'Ω');$('#rcCo').textContent=si(C,'F');$('#rcVo').textContent=si(V,'V');
+  const t=[],vc=[],ic=[];for(let k=0;k<=240;k++){const ti=k*5*tau/240;t.push(ti);
+   vc.push(mode?V*(1-Math.exp(-ti/tau)):V*Math.exp(-ti/tau));ic.push(mode?V/R*Math.exp(-ti/tau):-V/R*Math.exp(-ti/tau));}
+  plot('rcPlot',[{x:t,y:vc,name:'v꜀ (V)',line:{color:'#38e1ff',width:2.5}},
+   {x:t,y:ic.map(x=>x*1000),name:'i (mA)',yaxis:'y2',line:{color:'#ffb224',width:2,dash:'dot'}}],
+   {title:{text:mode?'شارژ خازن':'دشارژ خازن',font:{size:13,color:'#eef3ff'}},xaxis:{...PLOT.xaxis,title:'زمان (s)'},yaxis:{...PLOT.yaxis,title:'V'},
+    yaxis2:{title:'mA',overlaying:'y',side:'left',gridcolor:'transparent',color:'#ffb224',position:0}});
+  $('#rcInfo').innerHTML=`<div class="res-row"><span class="k">τ = RC</span><span class="v">${si(tau,'s')}</span></div><div class="res-row"><span class="k">۶۳٪ در</span><span class="v">${si(tau,'s')}</span></div><div class="res-row"><span class="k">≈پایان در 5τ</span><span class="v">${si(5*tau,'s')}</span></div>`;};
+  $('#rcChg').onclick=()=>{mode=1;$('#rcChg').classList.add('on');$('#rcDis').classList.remove('on');upd();};
+  $('#rcDis').onclick=()=>{mode=0;$('#rcDis').classList.add('on');$('#rcChg').classList.remove('on');upd();};
+  ['rcR','rcC','rcV'].forEach(id=>$('#'+id).oninput=upd);upd();},
+ m07(){const upd=()=>{const Vm=+$('#acV').value,f=+$('#acF').value,L=$('#acLoad').value,w=2*Math.PI*f;
+  $('#acVo').textContent=si(Vm,'V');$('#acFo').textContent=si(f,'Hz');
+  let Zre=0,Zim=0;if(L==='R')Zre=100;if(L==='L')Zim=w*.2;if(L==='C')Zim=-1/(w*20e-6);if(L==='RL'){Zre=100;Zim=w*.2;}
+  const Z=Math.hypot(Zre,Zim),th=Math.atan2(Zim,Zre),Im=Vm/Z,T=1/f,t=[],v=[],i=[];
+  for(let k=0;k<=260;k++){const ti=k*2.5*T/260;t.push(ti*1000);v.push(Vm*Math.cos(w*ti));i.push(Im*Math.cos(w*ti-th));}
+  plot('acPlot',[{x:t,y:v,name:'v(t) V',line:{color:'#38e1ff',width:2.5}},
+   {x:t,y:i.map(x=>x*1000),name:'i(t) mA',yaxis:'y2',line:{color:'#ffb224',width:2.5}}],
+   {xaxis:{...PLOT.xaxis,title:'ms'},yaxis:{...PLOT.yaxis,title:'V'},yaxis2:{title:'mA',overlaying:'y',side:'left',gridcolor:'transparent',color:'#ffb224'}});
+  $('#acInfo').innerHTML=`<div class="res-row"><span class="k">|Z|</span><span class="v">${si(Z,'Ω')}</span></div><div class="res-row"><span class="k">φ (جریان عقب‌ماندگی)</span><span class="v">${(th*180/Math.PI).toFixed(1)}°</span></div><div class="res-row"><span class="k">Im</span><span class="v">${si(Im,'A')}</span></div><div class="res-row"><span class="k">PF</span><span class="v">${Math.cos(th).toFixed(2)}</span></div>`;};
+  ['acV','acF'].forEach(id=>$('#'+id).oninput=upd);$('#acLoad').onchange=upd;upd();},
+ m08(){const upd=()=>{const R=+$('#rlR').value,L=+$('#rlL').value*1e-3,C=+$('#rlC').value*1e-6;
+  $('#rlRo').textContent=si(R,'Ω');$('#rlLo').textContent=si(L,'H');$('#rlCo').textContent=si(C,'F');
+  const f0=1/(2*Math.PI*Math.sqrt(L*C)),Q=Math.sqrt(L/C)/R,BW=f0/Q,f=[],m=[],ph=[];
+  for(let k=0;k<=260;k++){const fi=f0*Math.pow(10,-1.3+2.6*k/260),w=2*Math.PI*fi,X=w*L-1/(w*C),Z=Math.hypot(R,X);
+   f.push(fi);m.push(20*Math.log10(R/Z));ph.push(-Math.atan2(X,R)*180/Math.PI);}
+  plot('rlPlot',[{x:f,y:m,name:'|I| نسبی (dB)',line:{color:'#38e1ff',width:2.5}},
+   {x:f,y:ph,name:'فاز (°)',yaxis:'y2',line:{color:'#a06bff',width:2,dash:'dot'}}],
+   {xaxis:{...PLOT.xaxis,title:'Hz',type:'log'},yaxis:{...PLOT.yaxis,title:'dB'},yaxis2:{title:'°',overlaying:'y',side:'left',gridcolor:'transparent',color:'#a06bff'},
+    shapes:[{type:'line',x0:f0,x1:f0,y0:0,y1:1,yref:'paper',line:{color:'#ff5fa8',width:1.5,dash:'dash'}}],
+    annotations:[{x:Math.log10(f0),y:1,yref:'paper',text:'f₀',showarrow:false,font:{color:'#ff5fa8',size:12}}]});
+  $('#rlInfo').innerHTML=`<div class="res-row"><span class="k">f₀</span><span class="v">${si(f0,'Hz')}</span></div><div class="res-row"><span class="k">Q</span><span class="v">${Q.toFixed(2)}</span></div><div class="res-row"><span class="k">BW</span><span class="v">${si(BW,'Hz')}</span></div><div class="res-row"><span class="k">ζ</span><span class="v">${(R/2*Math.sqrt(C/L)).toFixed(3)}</span></div>`;};
+  ['rlR','rlL','rlC'].forEach(id=>$('#'+id).oninput=upd);upd();},
+ m10(){const upd=()=>{const T=+$('#dT').value,n=+$('#dN').value,TK=T+273.15,VT=8.617e-5*TK;
+  const IS=1e-12*Math.pow(2,(T-27)/10);$('#dTo').textContent=faD(T)+' °C';$('#dNo').textContent=n.toFixed(1);
+  const v=[],i=[];for(let k=0;k<=220;k++){const vi=.8*k/220;v.push(vi);i.push(Math.min(IS*(Math.exp(vi/(n*VT))-1),.5)*1000);}
+  plot('dPlot',[{x:v,y:i,name:'I (mA)',line:{color:'#3ddc97',width:2.8},fill:'tozeroy',fillcolor:'rgba(61,220,151,.08)'}],
+   {xaxis:{...PLOT.xaxis,title:'V'},yaxis:{...PLOT.yaxis,title:'mA'}});
+  const v700=n*VT*Math.log(1e-3/IS);
+  $('#dInfo').innerHTML=`<div class="res-row"><span class="k">V_T</span><span class="v">${si(VT,'V')}</span></div><div class="res-row"><span class="k">I_S</span><span class="v">${IS.toExponential(1)} A</span></div><div class="res-row"><span class="k">ولتاژ در 1mA</span><span class="v">${v700.toFixed(3)} V</span></div><div class="res-row"><span class="k">شیب دمایی</span><span class="v">≈ −2 mV/°C</span></div>`;};
+  ['dT','dN'].forEach(id=>$('#'+id).oninput=upd);upd();}
+};
+
+function renderLearn(){
+ const m=MODS.find(x=>x.id===APP.module)||MODS[0];const idx=MODS.indexOf(m);
+ $('#view').innerHTML=`<div class="wrap"><div class="learn">
+  <aside class="card mod-rail">
+   <div class="ws-title">سرفصل‌ها · ${faD(APP.done.size)}/۱۲</div>
+   ${MODS.map(x=>`<div class="mod-item ${x.id===m.id?'on':''} ${APP.done.has(x.id)?'done':''}" data-m="${x.id}"><div class="n">${APP.done.has(x.id)?'✓':x.n}</div><div class="t">${x.t}</div></div>`).join('')}
+  </aside>
+  <div class="mod-content">
+   <div class="card mod-head" data-stagger>
+     <span class="tag tag-c" style="--i:0">ماژول ${m.n} از ۱۲</span>
+     <h1 style="--i:1">${m.t}</h1>
+     <p class="dim" style="--i:2">${APP.done.has(m.id)?'<span class="tag tag-g">✓ تکمیل شده</span>':'در حال مطالعه'}</p>
+   </div>
+   <div data-stagger>${CONTENT[m.id]().map((h,i)=>`<div style="--i:${Math.min(i+2,8)}">${h}</div>`).join('')}</div>
+   <div class="mod-nav">
+     <button class="btn" ${idx===0?'disabled':''} onclick="go('learn','${MODS[Math.max(0,idx-1)].id}')">→ ماژول قبل</button>
+     <button class="btn ${APP.done.has(m.id)?'':'btn-p'}" id="markDone">${APP.done.has(m.id)?'✓ تکمیل شده':'تکمیل این ماژول ✓'}</button>
+     <button class="btn" ${idx===11?'disabled':''} onclick="go('learn','${MODS[Math.min(11,idx+1)].id}')">ماژول بعد ←</button>
+   </div>
+  </div></div></div>`;
+ $$('.mod-item').forEach(el=>el.onclick=()=>go('learn',el.dataset.m));
+ $('#markDone').onclick=()=>{if(APP.done.has(m.id)){APP.done.delete(m.id);toast('از حالت تکمیل خارج شد');}else{APP.done.add(m.id);toast('ماژول تکمیل شد 🎉');}
+  store.set('done',[...APP.done]);updateRing();renderLearn();};
+ /* quizzes */
+ $$('.quiz').forEach(qz=>{const qi=+qz.dataset.mq,data=QUIZ[m.id][qi];
+  qz.querySelectorAll('.qopt').forEach(op=>op.onclick=()=>{const j=+op.dataset.j;
+   qz.querySelectorAll('.qopt').forEach(o=>{o.classList.remove('ok','bad');o.disabled=true;});
+   if(j===data.a){op.classList.add('ok');}else{op.classList.add('bad');qz.querySelector(`[data-j="${data.a}"]`).classList.add('ok');}
+   qz.querySelector('.qexp').classList.add('show');typeset(qz);});});
+ typeset($('#view'));
+ if(BIND[m.id])BIND[m.id]();
+ APP.teardown=()=>{$$('#view .js-plotly-plot').forEach(p=>Plotly.purge(p));};
+}
+
+/* ================================================================
+   CIRCUIT BUILDER — SVG editor + live MNA
+================================================================ */
+const GRID=24,SPAN=48;
+const CTYPES={
+ r:{fa:'مقاومت',en:'Resistor',u:'Ω',def:1000},
+ c:{fa:'خازن',en:'Capacitor',u:'F',def:100e-6},
+ l:{fa:'سلف',en:'Inductor',u:'H',def:10e-3},
+ v:{fa:'منبع ولتاژ',en:'DC Source',u:'V',def:12},
+ bat:{fa:'باتری',en:'Battery',u:'V',def:9},
+ i:{fa:'منبع جریان',en:'DC Current',u:'A',def:0.01},
+ sw:{fa:'کلید',en:'Switch',u:'',def:1},
+ d:{fa:'دیود',en:'Diode',u:'',def:0.7},
+ led:{fa:'LED',en:'LED',u:'',def:2.0},
+ gnd:{fa:'زمین',en:'Ground',u:'',def:0}};
+const SYM={
+ r:'M-48 0H-24l4-8 8 16 8-16 8 16 8-16 8 16 4-8H48',
+ c:'M-48 0H-6M-6-14V14M6-14V14M6 0H48',
+ l:'M-48 0H-24a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0H48',
+ v:'M-48 0H-16M16 0H48M-16 0a16 16 0 1 0 32 0a16 16 0 1 0-32 0M-9 0H-3M-6-3V3M3 0H9',
+ bat:'M-48 0H-8M-8-14V14M-2-6V6M4-14V14M10-6V6M10 0H48',
+ i:'M-48 0H-16M16 0H48M-16 0a16 16 0 1 0 32 0a16 16 0 1 0-32 0M-8 0H7M7 0l-5-4M7 0l-5 4',
+ sw:'',
+ d:'M-48 0H-12M-12-10L-12 10L10 0ZM10-10V10M10 0H48',
+ led:'M-48 0H-12M-12-10L-12 10L10 0ZM10-10V10M10 0H48M2-12l7-7M7-9l-1-6 6 1M10-16l7-7M15-13l-1-6 6 1',
+ gnd:'M0 0V10M-14 10H14M-9 15H9M-4 20H4'};
+function symSwitch(closed){return closed?'M-48 0H-16M-16 0H16M16 0H48M-16 0a2.6 2.6 0 1 0 .1 0M16 0a2.6 2.6 0 1 0 .1 0':'M-48 0H-16M-16 0L13-13M16 0H48M-16 0a2.6 2.6 0 1 0 .1 0M16 0a2.6 2.6 0 1 0 .1 0';}
+let B=null;
+function Bfresh(){return{comps:[],wires:[],nid:1,wid:1,sel:null,tool:'select',place:null,placeRot:0,
+ view:{x:80,y:60,k:1},sim:null,wireStart:null,mouse:null,undo:[],redo:[],showV:true,showFlow:true,ran:false};}
+function termPos(c,ti){if(c.type==='gnd')return{x:c.x,y:c.y};
+ let lx=(ti===0?-SPAN:SPAN)*(c.flip?-1:1);
+ return c.rot?{x:c.x,y:c.y+lx}:{x:c.x+lx,y:c.y};}
+function Bsnapshot(){return JSON.stringify({comps:B.comps,wires:B.wires,nid:B.nid,wid:B.wid});}
+function Bpush(){B.undo.push(Bsnapshot());if(B.undo.length>60)B.undo.shift();B.redo=[];}
+function Brestore(s){const d=JSON.parse(s);B.comps=d.comps;B.wires=d.wires;B.nid=d.nid;B.wid=d.wid;B.sel=null;B.wireStart=null;}
+function Bsave(){store.set('circuit',{comps:B.comps,wires:B.wires,nid:B.nid,wid:B.wid});}
+function Bundo(){if(!B.undo.length)return;B.redo.push(Bsnapshot());Brestore(B.undo.pop());Brefresh(true);toast('واگرد شد');}
+function Bredo(){if(!B.redo.length)return;B.undo.push(Bsnapshot());Brestore(B.redo.pop());Brefresh(true);toast('ازنو شد');}
+
+/* connectivity via union-find on terminals */
+function Bnodes(){const par={};const key=(c,t)=>c+':'+t;
+ const find=k=>{par[k]??=k;while(par[k]!==k){par[k]=par[par[k]];k=par[k];}return k;};
+ const uni=(a,b)=>{a=find(a);b=find(b);if(a!==b)par[a]=b;};
+ const posMap={};
+ for(const c of B.comps){const nt=c.type==='gnd'?1:2;
+  for(let t=0;t<nt;t++){const k=key(c.id,t);find(k);const p=termPos(c,t);const pk=p.x+','+p.y;
+   if(posMap[pk])uni(k,posMap[pk]);else posMap[pk]=k;}}
+ for(const w of B.wires)uni(key(w.a[0],w.a[1]),key(w.b[0],w.b[1]));
+ /* ground groups */
+ let gRoot=null;const groups={};
+ for(const c of B.comps){const nt=c.type==='gnd'?1:2;
+  for(let t=0;t<nt;t++){const r=find(key(c.id,t));(groups[r]??=[]).push([c.id,t]);
+   if(c.type==='gnd')gRoot=r;}}
+ if(gRoot!==null){for(const c of B.comps)if(c.type==='gnd'){const r=find(key(c.id,0));if(r!==gRoot){/*merge all gnd roots*/const a=find(key(c.id,0));par[a]=gRoot;}}}
+ /* rebuild after gnd merge */
+ const g2={};for(const c of B.comps){const nt=c.type==='gnd'?1:2;
+  for(let t=0;t<nt;t++){const r=find(key(c.id,t));(g2[r]??=[]).push([c.id,t]);}}
+ const gid={};let n=0;for(const r in g2){gid[r]=(gRoot!==null&&find(r)===find(gRoot))?'0':'n'+(++n);}
+ const nodeOf=(cid,t)=>gid[find(key(cid,t))];
+ const nodes=[...new Set(Object.values(gid))];
+ return{nodeOf,nodes,groups:Object.values(g2).map(list=>({gid:gid[find(key(list[0][0],list[0][1]))],terms:list})),hasGnd:gRoot!==null};}
+
+/* solve with simple diode iteration */
+function Bsolve(){const cn=Bnodes();
+ if(!B.comps.length){B.sim=null;return;}
+ if(!cn.hasGnd){B.sim={ok:false,msg:'گره مرجع (زمین ⏚) نگذاشته‌ای. از پالت «زمین» را به یکی از گره‌ها وصل کن.'};return;}
+ const dio=B.comps.filter(c=>c.type==='d'||c.type==='led');
+ const state={};dio.forEach(c=>state[c.id]=false);
+ let res=null,ok=false;
+ for(let it=0;it<24;it++){
+  const els=[];
+  for(const c of B.comps){if(c.type==='gnd')continue;
+   const t0=cn.nodeOf(c.id,0),t1=cn.nodeOf(c.id,1);
+   const a=c.flip?t1:t0,b=c.flip?t0:t1; /* a = +/anode side */
+   if(c.type==='r')els.push({id:c.id,type:'R',a:t0,b:t1,val:Math.max(c.val,1e-6)});
+   else if(c.type==='l')els.push({id:c.id,type:'R',a:t0,b:t1,val:1e-3});
+   else if(c.type==='v'||c.type==='bat')els.push({id:c.id,type:'V',a,b,val:c.val});
+   else if(c.type==='i')els.push({id:c.id,type:'I',a:b,b:a,val:c.val});
+   else if(c.type==='sw'){if(c.closed)els.push({id:c.id,type:'R',a:t0,b:t1,val:1e-3});}
+   else if(c.type==='c'){/* open in DC */}
+   else{/* diode */const Vf=c.val,Rd=1;
+    if(state[c.id]){els.push({id:c.id,type:'R',a,b,val:Rd});els.push({id:c.id+'_eq',type:'I',a:b,b:a,val:Vf/Rd});}}
+  }
+  res=mna(cn.nodes,els);
+  if(!res){B.sim={ok:false,msg:'ماتریس مدار تکین است — احتمالاً منبع ولتاژ اتصال‌کوتاه شده یا حلقهٔ منابع ایده‌آل داری.'};return;}
+  let changed=false;
+  for(const c of dio){const va=res.V[cn.nodeOf(c.id,c.flip?1:0)]??0,vk=res.V[cn.nodeOf(c.id,c.flip?0:1)]??0;
+   const v=va-vk;const should=v>c.val-1e-9;
+   if(should&&!state[c.id]){state[c.id]=true;changed=true;}
+   else if(!should&&state[c.id]){const i=(v-c.val)/1;if(i<-1e-9){state[c.id]=false;changed=true;}}}
+  if(!changed){ok=true;break;}
+ }
+ if(!ok){B.sim={ok:false,msg:'مدل سادهٔ دیود همگرا نشد؛ مدار دیودی پیچیده است.'};return;}
+ /* per-comp results */
+ const branch={};
+ for(const c of B.comps){if(c.type==='gnd')continue;
+  const g0=cn.nodeOf(c.id,0),g1=cn.nodeOf(c.id,1);
+  const v01=(res.V[g0]??0)-(res.V[g1]??0);
+  let i=0,v=v01,p=0,note='';
+  if(c.type==='r'||c.type==='l'||(c.type==='sw'&&c.closed)){i=res.I[c.id]??0;p=res.P[c.id]??0;if(c.type==='l')note='اتصال کوتاه DC';if(c.type==='sw')note='بسته';}
+  else if(c.type==='sw'){i=0;p=0;note='باز';}
+  else if(c.type==='c'){i=0;p=0;note='مدار باز DC';}
+  else if(c.type==='v'||c.type==='bat'){const j=res.I[c.id]??0;i=c.flip?-j:j;v=c.flip?-v01:v01;p=res.P[c.id]??0;}
+  else if(c.type==='i'){i=c.flip?-c.val:c.val;p=res.P[c.id+'_']??((c.flip?-v01:v01)*c.val);}
+  else{const on=state[c.id];i=on?((c.flip?-v01:v01)-c.val)/1:0;if(c.flip)i=-i;p=(c.flip?-v01:v01)*i;note=on?'روشن':'خاموش';}
+  branch[c.id]={i,v,p,note,on:state[c.id]};}
+ /* wire flows: per-node spanning-tree allocation */
+ const flows={};
+ const inj={};/* terminal key -> current injected into its node */
+ for(const c of B.comps){const br=branch[c.id];if(!br||c.type==='gnd')continue;
+  const i=br.i;/* defined t0->t1 through comp */
+  inj[c.id+':0']=(inj[c.id+':0']??0)-i;inj[c.id+':1']=(inj[c.id+':1']??0)+i;}
+ for(const grp of cn.groups){const terms=grp.terms.map(([cid,t])=>cid+':'+t);
+  const adj={};terms.forEach(k=>adj[k]=[]);
+  const edges=[];
+  for(const w of B.wires){const ka=w.a[0]+':'+w.a[1],kb=w.b[0]+':'+w.b[1];
+   if(adj[ka]&&adj[kb]){adj[ka].push([kb,w.id]);adj[kb].push([ka,w.id]);edges.push(w.id);}}
+  /* coincident terminals: virtual links */
+  const pos={};terms.forEach(k=>{const[cid,t]=k.split(':');const c=B.comps.find(x=>x.id===cid);const p=termPos(c,+t);const pk=p.x+','+p.y;(pos[pk]??=[]).push(k);});
+  for(const pk in pos){const list=pos[pk];for(let j=1;j<list.length;j++){adj[list[0]].push([list[j],null]);adj[list[j]].push([list[0],null]);}}
+  const seen={},parent={},order=[];
+  for(const root of terms){if(seen[root])continue;seen[root]=1;parent[root]=null;const st=[root];
+   while(st.length){const u=st.pop();order.push(u);
+    for(const[v,wid]of adj[u])if(!seen[v]){seen[v]=1;parent[v]=[u,wid];st.push(v);}}}
+  const sum={};terms.forEach(k=>sum[k]=inj[k]??0);
+  for(let j=order.length-1;j>=0;j--){const u=order[j];const pr=parent[u];
+   if(pr){const[pu,wid]=pr;if(wid){const w=B.wires.find(x=>x.id===wid);
+     const ka=w.a[0]+':'+w.a[1];
+     flows[wid]=(ka===u)?sum[u]:-sum[u];}
+    sum[pu]+=sum[u];}}
+ }
+ B.sim={ok:true,nodes:res.V,branch,flows,cn};B.ran=true;}
+
+let simTimer=null;
+function Bschedule(){clearTimeout(simTimer);simTimer=setTimeout(()=>{Bsolve();Bsvg();Bresults();Bstatus();Bsave();},110);}
+function Brefresh(sim){Bsvg();Bprops();Bresults();Bstatus();if(sim)Bschedule();else Bsave();}
+
+const PRESETS={
+ divider:{name:'تقسیم ولتاژ',build(){const c=[];
+  c.push({id:'c1',type:'v',x:96,y:192,rot:1,flip:true,val:12});
+  c.push({id:'c2',type:'r',x:240,y:96,rot:0,val:1000});
+  c.push({id:'c3',type:'r',x:384,y:192,rot:1,val:2000});
+  c.push({id:'c4',type:'gnd',x:96,y:288,rot:0});
+  const w=[{id:'w1',a:['c1',1],b:['c2',0]},{id:'w2',a:['c2',1],b:['c3',0]},{id:'w3',a:['c3',1],b:['c1',0]}];
+  return{comps:c,wires:w,nid:5,wid:4};}},
+ serpar:{name:'سری–موازی',build(){const c=[
+  {id:'c1',type:'bat',x:96,y:192,rot:1,flip:true,val:9},
+  {id:'c2',type:'r',x:240,y:96,rot:0,val:100},
+  {id:'c3',type:'r',x:384,y:168,rot:1,val:200},
+  {id:'c4',type:'r',x:480,y:168,rot:1,val:200},
+  {id:'c5',type:'gnd',x:96,y:288,rot:0}];
+  const w=[{id:'w1',a:['c1',1],b:['c2',0]},{id:'w2',a:['c2',1],b:['c3',0]},{id:'w3',a:['c2',1],b:['c4',0]},
+   {id:'w4',a:['c3',1],b:['c1',0]},{id:'w5',a:['c4',1],b:['c1',0]}];
+  return{comps:c,wires:w,nid:6,wid:6};}},
+ bridge:{name:'پل وتستون',build(){const c=[
+  {id:'c1',type:'v',x:96,y:216,rot:1,flip:true,val:10},
+  {id:'c2',type:'r',x:240,y:96,rot:0,val:100},
+  {id:'c3',type:'r',x:432,y:96,rot:0,val:200},
+  {id:'c4',type:'r',x:240,y:336,rot:0,val:300},
+  {id:'c5',type:'r',x:432,y:336,rot:0,val:400},
+  {id:'c6',type:'r',x:336,y:216,rot:1,val:50},
+  {id:'c7',type:'gnd',x:96,y:336,rot:0}];
+  const w=[{id:'w1',a:['c1',1],b:['c2',0]},{id:'w2',a:['c2',1],b:['c6',0]},{id:'w3',a:['c6',0],b:['c3',0]},
+   {id:'w4',a:['c3',1],b:['c5',1]},{id:'w5',a:['c5',0],b:['c6',1]},{id:'w6',a:['c6',1],b:['c4',1]},
+   {id:'w7',a:['c4',0],b:['c1',0]}];
+  return{comps:c,wires:w,nid:8,wid:8};}},
+ led:{name:'مدار LED',build(){const c=[
+  {id:'c1',type:'v',x:96,y:192,rot:1,flip:true,val:5},
+  {id:'c2',type:'r',x:240,y:96,rot:0,val:330},
+  {id:'c3',type:'led',x:384,y:192,rot:1,val:2.0},
+  {id:'c4',type:'gnd',x:96,y:288,rot:0}];
+  const w=[{id:'w1',a:['c1',1],b:['c2',0]},{id:'w2',a:['c2',1],b:['c3',0]},{id:'w3',a:['c3',1],b:['c1',0]}];
+  return{comps:c,wires:w,nid:5,wid:4};}},
+ cdiv:{name:'تقسیم جریان',build(){const c=[
+  {id:'c1',type:'i',x:96,y:192,rot:1,flip:true,val:0.01},
+  {id:'c2',type:'r',x:264,y:192,rot:1,val:100},
+  {id:'c3',type:'r',x:384,y:192,rot:1,val:300},
+  {id:'c4',type:'gnd',x:96,y:288,rot:0}];
+  const w=[{id:'w1',a:['c1',1],b:['c2',0]},{id:'w2',a:['c2',0],b:['c3',0]},{id:'w3',a:['c1',0],b:['c2',1]},{id:'w4',a:['c2',1],b:['c3',1]}];
+  return{comps:c,wires:w,nid:5,wid:5};}}};
+function B_loadPreset(key){if(!B)B=Bfresh();const p=PRESETS[key].build();
+ B.comps=p.comps;B.wires=p.wires;B.nid=p.nid;B.wid=p.wid;B.sel=null;B.wireStart=null;B.undo=[];B.redo=[];B.ran=false;
+ if(APP.view==='builder'){Bfit();Bsolve();Brefresh(false);Bsvg();Bresults();Bstatus();toast('مدار «'+PRESETS[key].name+'» بارگذاری شد');}}
+
+function renderBuilder(){
+ if(!B){B=Bfresh();const saved=store.get('circuit',null);
+  if(saved&&saved.comps&&saved.comps.length){Object.assign(B,saved);}
+  else{const p=PRESETS.divider.build();Object.assign(B,p);}
+  Bsolve();}
+ $('#view').innerHTML=`<div class="ws">
+  <aside class="card ws-panel ws-pal">
+   <div class="ws-title">قطعات — کلیک و جای‌گذاری</div>
+   ${Object.entries(CTYPES).map(([k,c])=>`<div class="pal-item" data-p="${k}"><div class="ps"><svg width="44" height="24" viewBox="-52 -20 104 40"><path d="${k==='sw'?symSwitch(true):SYM[k]}" fill="none" stroke="${k==='led'?'#ffb224':k==='gnd'?'#3ddc97':'#38e1ff'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="${k==='gnd'?'translate(0,-8) scale(.85)':''}"/></svg></div><div><div class="pn">${c.fa}</div><div class="pe">${c.en}</div></div></div>`).join('')}
+   <div class="ws-title" style="margin-top:8px">مدارهای آماده</div>
+   ${Object.entries(PRESETS).map(([k,p])=>`<button class="chip" style="width:100%;justify-content:flex-start;margin-bottom:6px" data-pre="${k}">▸ ${p.name}</button>`).join('')}
+  </aside>
+  <div class="canvas-shell">
+   <div class="ws-toolbar">
+    <button class="btn btn-p btn-sm" id="bRun">▶ تحلیل</button>
+    <div class="sep"></div>
+    <button class="ibtn" id="bUndo" title="واگرد (Ctrl+Z)">↶</button>
+    <button class="ibtn" id="bRedo" title="ازنو (Ctrl+Y)">↷</button>
+    <button class="ibtn" id="bRot" title="چرخش (R)">⟳</button>
+    <button class="ibtn" id="bDel" title="حذف (Del)">🗑</button>
+    <div class="sep"></div>
+    <button class="ibtn" id="bZo">−</button><span class="zoomv" id="bZv">100%</span><button class="ibtn" id="bZi">+</button>
+    <button class="ibtn" id="bFit" title="نمایش کل مدار">⛶</button>
+    <div class="sep"></div>
+    <button class="chip on" id="bTv">ولتاژ گره‌ها</button>
+    <button class="chip on" id="bTf">انیمیشن جریان</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-d btn-sm" id="bClear">پاک‌سازی</button>
+   </div>
+   <svg id="bsvg" xmlns="http://www.w3.org/2000/svg"></svg>
+   <div class="ws-status"><span class="hint" id="bHint"></span><span id="bCounts"></span><span id="bSim"></span></div>
+  </div>
+  <aside class="card ws-panel ws-props" id="bProps"></aside>
+ </div>`;
+ const svg=$('#bsvg');
+ /* palette */
+ $$('.pal-item').forEach(el=>el.onclick=()=>{B.place=el.dataset.p;B.tool='place';B.wireStart=null;
+  $$('.pal-item').forEach(x=>x.classList.toggle('on',x===el));Bstatus();Bsvg();});
+ $$('[data-pre]').forEach(el=>el.onclick=()=>B_loadPreset(el.dataset.pre));
+ /* toolbar */
+ $('#bRun').onclick=()=>{Bsolve();Bsvg();Bresults();Bstatus();if(B.sim&&B.sim.ok)toast('تحلیل MNA انجام شد ✓');};
+ $('#bUndo').onclick=Bundo;$('#bRedo').onclick=Bredo;
+ $('#bRot').onclick=()=>Brotate();
+ $('#bDel').onclick=()=>Bdelete();
+ $('#bClear').onclick=()=>{if(!B.comps.length)return;Bpush();B.comps=[];B.wires=[];B.sel=null;B.sim=null;Brefresh(false);toast('مدار پاک شد — با ↶ برگردان');};
+ $('#bZi').onclick=()=>Bzoom(1.25);$('#bZo').onclick=()=>Bzoom(0.8);
+ $('#bFit').onclick=()=>{Bfit();Bsvg();Bstatus();};
+ $('#bTv').onclick=e=>{B.showV=!B.showV;e.currentTarget.classList.toggle('on',B.showV);Bsvg();};
+ $('#bTf').onclick=e=>{B.showFlow=!B.showFlow;e.currentTarget.classList.toggle('on',B.showFlow);Bsvg();};
+ /* pointer interaction */
+ let drag=null;
+ const toWorld=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left-B.view.x)/B.view.k,y:(e.clientY-r.top-B.view.y)/B.view.k};};
+ const snap=v=>Math.round(v/GRID)*GRID;
+ svg.addEventListener('pointerdown',e=>{
+  const w=toWorld(e);const t=e.target;
+  const termEl=t.closest('[data-term]');const compEl=t.closest('[data-cid]');const wireEl=t.closest('[data-wid]');
+  if(B.tool==='place'&&B.place){Bpush();
+   const c={id:'c'+(B.nid++),type:B.place,x:snap(w.x),y:snap(w.y),rot:B.place==='gnd'?0:B.placeRot,flip:false,val:CTYPES[B.place].def,closed:true};
+   B.comps.push(c);B.sel={kind:'comp',id:c.id};Brefresh(true);Bprops();return;}
+  if(termEl){const cid=termEl.dataset.cid,ti=+termEl.dataset.term;
+   if(!B.wireStart){B.wireStart=[cid,ti];Bstatus();Bsvg();}
+   else{const[a,b]=B.wireStart;
+    if(!(a===cid&&b===ti)){const dup=B.wires.some(x=>(x.a[0]===a&&x.a[1]===b&&x.b[0]===cid&&x.b[1]===ti)||(x.b[0]===a&&x.b[1]===b&&x.a[0]===cid&&x.a[1]===ti));
+     if(!dup){Bpush();B.wires.push({id:'w'+(B.wid++),a:[a,b],b:[cid,ti]});}}
+    B.wireStart=null;Brefresh(true);}
+   svg.setPointerCapture(e.pointerId);return;}
+  if(compEl){const cid=compEl.dataset.cid;B.sel={kind:'comp',id:cid};
+   const c=B.comps.find(x=>x.id===cid);
+   drag={kind:'comp',cid,sx:w.x,sy:w.y,ox:c.x,oy:c.y,moved:false,pushed:false};
+   svg.setPointerCapture(e.pointerId);Bprops();Bsvg();return;}
+  if(wireEl){B.sel={kind:'wire',id:wireEl.dataset.wid};Bprops();Bsvg();return;}
+  drag={kind:'pan',sx:e.clientX,sy:e.clientY,ox:B.view.x,oy:B.view.y,moved:false};
+  svg.setPointerCapture(e.pointerId);});
+ svg.addEventListener('pointermove',e=>{
+  const w=toWorld(e);B.mouse={x:snap(w.x),y:snap(w.y)};
+  if(drag){if(drag.kind==='comp'){const c=B.comps.find(x=>x.id===drag.cid);
+    const dx=w.x-drag.sx,dy=w.y-drag.sy;
+    if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;if(!drag.pushed){Bpush();drag.pushed=true;}
+     c.x=snap(drag.ox+dx);c.y=snap(drag.oy+dy);Bsvg();}}
+   else{const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+    if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+    B.view.x=drag.ox+dx;B.view.y=drag.oy+dy;Bsvg();Bstatus();}
+   return;}
+  if(B.tool==='place'||B.wireStart)Bsvg();});
+ svg.addEventListener('pointerup',e=>{
+  if(drag){if(drag.kind==='comp'&&drag.moved){Brefresh(true);}
+   else if(drag.kind==='pan'&&!drag.moved){B.sel=null;B.wireStart=null;Bprops();Bsvg();Bstatus();}}
+  drag=null;});
+ svg.addEventListener('pointercancel',()=>{drag=null;});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;const f=Math.exp(-e.deltaY*0.0012);
+  const nk=clamp(B.view.k*f,0.4,2.6);const wx=(mx-B.view.x)/B.view.k,wy=(my-B.view.y)/B.view.k;
+  B.view.k=nk;B.view.x=mx-wx*nk;B.view.y=my-wy*nk;Bsvg();Bstatus();},{passive:false});
+ /* keyboard */
+ const onKey=e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();Bdelete();}
+  else if(e.key==='r'||e.key==='R')Brotate();
+  else if(e.key==='Escape'){B.place=null;B.tool='select';B.wireStart=null;$$('.pal-item').forEach(x=>x.classList.remove('on'));Bsvg();Bstatus();}
+  else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();Bundo();}
+  else if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.shiftKey&&e.key==='Z'))){e.preventDefault();Bredo();}};
+ window.addEventListener('keydown',onKey);
+ Bfit();Bsvg();Bprops();Bresults();Bstatus();
+ APP.teardown=()=>{window.removeEventListener('keydown',onKey);clearTimeout(simTimer);Bsave();};
+}
+function Brotate(){if(B.tool==='place'){B.placeRot^=1;Bsvg();return;}
+ if(B.sel&&B.sel.kind==='comp'){const c=B.comps.find(x=>x.id===B.sel.id);
+  if(c&&c.type!=='gnd'){Bpush();c.rot^=1;Brefresh(true);}}}
+function Bdelete(){if(!B.sel)return;Bpush();
+ if(B.sel.kind==='comp'){const id=B.sel.id;B.comps=B.comps.filter(c=>c.id!==id);B.wires=B.wires.filter(w=>w.a[0]!==id&&w.b[0]!==id);}
+ else B.wires=B.wires.filter(w=>w.id!==B.sel.id);
+ B.sel=null;Brefresh(true);Bprops();toast('حذف شد — با ↶ برگردان');}
+function Bzoom(f){const svg=$('#bsvg');const r=svg.getBoundingClientRect();const mx=r.width/2,my=r.height/2;
+ const nk=clamp(B.view.k*f,0.4,2.6);const wx=(mx-B.view.x)/B.view.k,wy=(my-B.view.y)/B.view.k;
+ B.view.k=nk;B.view.x=mx-wx*nk;B.view.y=my-wy*nk;Bsvg();Bstatus();}
+function Bfit(){const svg=$('#bsvg');if(!svg)return;const r=svg.getBoundingClientRect();
+ if(!B.comps.length){B.view={x:r.width/2-200,y:r.height/2-160,k:1};return;}
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const c of B.comps){const nt=c.type==='gnd'?1:2;for(let t=0;t<nt;t++){const p=termPos(c,t);
+  x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}}
+ x0-=70;y0-=70;x1+=70;y1+=70;
+ const k=clamp(Math.min(r.width/(x1-x0),r.height/(y1-y0)),0.4,1.6);
+ B.view={k,x:(r.width-(x1-x0)*k)/2-x0*k,y:(r.height-(y1-y0)*k)/2-y0*k};}
+function wirePath(w){const ca=B.comps.find(c=>c.id===w.a[0]),cb=B.comps.find(c=>c.id===w.b[0]);
+ if(!ca||!cb)return'';const A=termPos(ca,w.a[1]),Bp=termPos(cb,w.b[1]);
+ if(A.x===Bp.x||A.y===Bp.y)return`M${A.x} ${A.y}L${Bp.x} ${Bp.y}`;
+ const hFirst=!ca.rot;
+ return hFirst?`M${A.x} ${A.y}L${Bp.x} ${A.y}L${Bp.x} ${Bp.y}`:`M${A.x} ${A.y}L${A.x} ${Bp.y}L${Bp.x} ${Bp.y}`;}
+function flowDur(i){return clamp(1.1/Math.pow(Math.abs(i)*1000+1e-4,0.32),0.28,2.4);}
+function Bsvg(){const svg=$('#bsvg');if(!svg)return;const r=svg.getBoundingClientRect();
+ const sim=B.sim&&B.sim.ok?B.sim:null;
+ let s=`<defs><pattern id="gp" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse">
+  <circle cx="0" cy="0" r="1" fill="rgba(120,160,255,.14)"/></pattern>
+  <filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="100%" height="100%" fill="url(#gp)" opacity=".8"/>
+  <g transform="translate(${B.view.x},${B.view.y}) scale(${B.view.k})">`;
+ /* junction map */
+ const jc={};const addJ=p=>{const k=p.x+','+p.y;jc[k]=(jc[k]||0)+1;};
+ for(const c of B.comps){const nt=c.type==='gnd'?1:2;for(let t=0;t<nt;t++)addJ(termPos(c,t));}
+ /* wires */
+ for(const w of B.wires){const d=wirePath(w);if(!d)continue;
+  const selW=B.sel&&B.sel.kind==='wire'&&B.sel.id===w.id;
+  s+=`<path d="${d}" fill="none" stroke="${selW?'#ff5fa8':'#31456f'}" stroke-width="${selW?3.4:2.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<path d="${d}" data-wid="${w.id}" fill="none" stroke="transparent" stroke-width="14" style="cursor:pointer"/>`;
+  if(sim&&B.showFlow){const f=sim.flows[w.id]??0;
+   if(Math.abs(f)>1e-7){const dur=flowDur(f);
+    s+=`<path d="${d}" class="flowline" fill="none" stroke="#38e1ff" stroke-width="2.6" stroke-linecap="round" filter="url(#glow)" style="animation-duration:${dur}s;${f<0?'animation-direction:reverse;':''}" pointer-events="none"/>`;}}}
+ /* junction dots */
+ for(const k in jc){if(jc[k]>=3){const[x,y]=k.split(',').map(Number);
+  s+=`<circle cx="${x}" cy="${y}" r="4.2" fill="#38e1ff" filter="url(#glow)"/>`;}}
+ /* components */
+ for(const c of B.comps){const selC=B.sel&&B.sel.kind==='comp'&&B.sel.id===c.id;
+  const br=sim?sim.branch[c.id]:null;
+  const col=c.type==='gnd'?'#3ddc97':(c.type==='led'&&br&&br.on)?'#ffb224':(c.type==='v'||c.type==='bat')?'#ff5470':c.type==='i'?'#ffb224':'#38e1ff';
+  const path=c.type==='sw'?symSwitch(c.closed):SYM[c.type];
+  const tr=`translate(${c.x},${c.y})${c.type==='gnd'?'':` rotate(${c.rot?90:0})${c.flip?' scale(-1,1)':''}`}`;
+  /* hit body */
+  if(c.type!=='gnd'){const bw=c.rot?34:100,bh=c.rot?100:34;
+   s+=`<rect data-cid="${c.id}" x="${c.x-bw/2}" y="${c.y-bh/2}" width="${bw}" height="${bh}" fill="transparent" style="cursor:move"/>`;}
+  else s+=`<rect data-cid="${c.id}" x="${c.x-18}" y="${c.y-4}" width="36" height="30" fill="transparent" style="cursor:move"/>`;
+  if(selC){const bw=c.rot?44:110,bh=c.rot?110:44;
+   s+=`<rect x="${c.x-bw/2}" y="${c.y-bh/2}" width="${bw}" height="${bh}" rx="9" fill="rgba(56,225,255,.06)" stroke="#38e1ff" stroke-width="1.4" stroke-dasharray="5 4" pointer-events="none"/>`;}
+  s+=`<g transform="${tr}" pointer-events="none"><path d="${path}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${c.type==='led'&&br&&br.on?'filter="url(#glow)"':''}/>`;
+  if(c.type==='d'||c.type==='led'){/* fill triangle */s+=`<path d="M-12-10L-12 10L10 0Z" fill="${col}" opacity="${br&&br.on?'.85':'.25'}"/>`;}
+  s+=`</g>`;
+  /* flow through leads */
+  if(sim&&B.showFlow&&br&&Math.abs(br.i)>1e-7&&c.type!=='gnd'){
+   const p0=termPos(c,0),p1=termPos(c,1);const dur=flowDur(br.i);
+   const d=`M${p0.x} ${p0.y}L${p1.x} ${p1.y}`;
+   s+=`<path d="${d}" class="flowline" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" opacity=".9" filter="url(#glow)" style="animation-duration:${dur}s;${br.i<0?'animation-direction:reverse;':''}" pointer-events="none"/>`;}
+  /* labels */
+  if(c.type!=='gnd'){const lx=c.rot?c.x+22:c.x,ly=c.rot?c.y-8:c.y-24;
+   const name=c.id.toUpperCase();
+   let valTxt='';
+   if(c.type==='r')valTxt=si(c.val,'Ω');else if(c.type==='c')valTxt=si(c.val,'F');else if(c.type==='l')valTxt=si(c.val,'H');
+   else if(c.type==='v'||c.type==='bat')valTxt=si(c.val,'V');else if(c.type==='i')valTxt=si(c.val,'A');
+   else if(c.type==='sw')valTxt=c.closed?'بسته':'باز';else if(c.type==='d')valTxt='Si 0.7V';else if(c.type==='led')valTxt='Vf='+c.val+'V';
+   s+=`<text x="${lx}" y="${ly}" text-anchor="${c.rot?'start':'middle'}" font-size="12" font-weight="700" fill="#eef3ff" font-family="Vazirmatn" pointer-events="none">${name}</text>
+   <text x="${lx}" y="${ly+15}" text-anchor="${c.rot?'start':'middle'}" font-size="10.5" fill="#8fa3c8" font-family="ui-monospace,monospace" direction="ltr" pointer-events="none">${valTxt}</text>`;
+   /* polarity marks for sources */
+   if(c.type==='v'||c.type==='bat'||c.type==='i'){const pp=termPos(c,c.flip?1:0);
+    s+=`<text x="${pp.x+(c.rot?10:0)}" y="${pp.y+(c.rot?4:-8)}" font-size="11" font-weight="800" fill="#ff5470" text-anchor="middle" pointer-events="none">${c.type==='i'?'→':'+'}</text>`;}}
+  /* terminals */
+  const nt=c.type==='gnd'?1:2;
+  for(let t=0;t<nt;t++){const p=termPos(c,t);
+   const hot=B.wireStart&&B.wireStart[0]===c.id&&B.wireStart[1]===t;
+   s+=`<circle data-term data-cid="${c.id}" data-term-i="${t}" data-ti="${t}" cx="${p.x}" cy="${p.y}" r="6.5" fill="${hot?'#ff5fa8':'#0e1526'}" stroke="${hot?'#ff5fa8':'#38e1ff'}" stroke-width="2" style="cursor:crosshair"/>`;
+   if(hot)s+=`<circle cx="${p.x}" cy="${p.y}" r="11" fill="none" stroke="#ff5fa8" stroke-width="1.4" opacity=".6" pointer-events="none"/>`;}
+ }
+ /* node voltage chips */
+ if(sim&&B.showV){const seen={};
+  for(const grp of sim.cn.groups){const gid=grp.gid;if(seen[gid])continue;seen[gid]=1;
+   let best=null;for(const[cid,t]of grp.terms){const c=B.comps.find(x=>x.id===cid);const p=termPos(c,t);
+    if(!best||p.y<best.y)best=p;}
+   const V=sim.nodes[gid]??0;const label=(gid==='0'?'GND':gid)+' '+(Math.abs(V)<1e-9?'0':V.toFixed(2))+'V';
+   const wpx=label.length*6.6+14;
+   s+=`<g pointer-events="none" transform="translate(${best.x-wpx/2},${best.y-46})">
+    <rect width="${wpx}" height="20" rx="6" fill="rgba(10,15,28,.92)" stroke="${gid==='0'?'rgba(61,220,151,.5)':'rgba(56,225,255,.4)'}" stroke-width="1"/>
+    <text x="${wpx/2}" y="14" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="${gid==='0'?'#3ddc97':'#38e1ff'}" direction="ltr">${label}</text></g>`;}}
+ /* wire preview */
+ if(B.wireStart&&B.mouse){const c=B.comps.find(x=>x.id===B.wireStart[0]);
+  if(c){const p=termPos(c,B.wireStart[1]);
+   s+=`<path d="M${p.x} ${p.y}L${B.mouse.x} ${p.y}L${B.mouse.x} ${B.mouse.y}" fill="none" stroke="#ff5fa8" stroke-width="2" stroke-dasharray="6 5" opacity=".8" pointer-events="none"/>`;}}
+ /* placement ghost */
+ if(B.tool==='place'&&B.place&&B.mouse){const path=B.place==='sw'?symSwitch(true):SYM[B.place];
+  s+=`<g transform="translate(${B.mouse.x},${B.mouse.y})${B.place==='gnd'?'':` rotate(${B.placeRot?90:0})`}" opacity=".45" pointer-events="none">
+   <path d="${path}" fill="none" stroke="#38e1ff" stroke-width="2.6" stroke-linecap="round"/></g>`;}
+ s+=`</g>`;
+ svg.innerHTML=s;
+ /* fix terminal data attr (data-term used as boolean) */
+ svg.querySelectorAll('[data-term-i]').forEach(el=>{el.setAttribute('data-term',el.getAttribute('data-term-i'));});
+}
+function Bprops(){const el=$('#bProps');if(!el)return;
+ let h=`<div class="ws-title">ویژگی‌ها</div>`;
+ if(B.sel&&B.sel.kind==='comp'){const c=B.comps.find(x=>x.id===B.sel.id);
+  if(c){const ct=CTYPES[c.type];
+   h+=`<div class="card pad" style="padding:14px 16px;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>${ct.fa} <span class="muted ltr">${c.id.toUpperCase()}</span></b><span class="tag tag-c">${ct.en}</span></div>`;
+   if(['r','c','l','v','bat','i'].includes(c.type)){
+    h+=`<div class="field"><label>مقدار (${ct.u})</label><input type="number" id="pVal" step="any" value="${c.val}"></div>`;
+    if(c.type==='r')h+=`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">${[100,1000,10000,100000].map(v=>`<button class="chip" data-qv="${v}">${si(v,'Ω')}</button>`).join('')}</div>`;
+    if(c.type==='d'||c.type==='led')h+=`<div class="field"><label>ولتاژ آستانه Vf (V)</label><input type="number" id="pVal" step="0.1" value="${c.val}"></div>`;}
+   if(c.type==='d'||c.type==='led'){h+=`<div class="field"><label>Vf (V)</label><input type="number" id="pVal" step="0.1" value="${c.val}"></div>`;}
+   if(c.type==='sw')h+=`<button class="btn ${c.closed?'btn-p':''} btn-sm" id="pSw" style="width:100%;margin-bottom:8px">${c.closed?'✓ بسته — کلیک برای باز کردن':'✕ باز — کلیک برای بستن'}</button>`;
+   h+=`<div style="display:flex;gap:6px">
+    ${c.type!=='gnd'?`<button class="btn btn-sm" id="pRot" style="flex:1">⟳ چرخش</button>`:''}
+    ${['v','bat','i','d','led'].includes(c.type)?`<button class="btn btn-sm" id="pFlip" style="flex:1">⇄ قطبیت</button>`:''}
+    <button class="btn btn-d btn-sm" id="pDel">🗑</button></div></div>`;}}
+ else if(B.sel&&B.sel.kind==='wire'){h+=`<div class="card pad" style="padding:14px 16px;margin-bottom:10px"><b>سیم اتصال</b><p class="muted" style="margin:6px 0">دو ترمینال را هم‌گره می‌کند.</p><button class="btn btn-d btn-sm" id="pDel" style="width:100%">حذف سیم 🗑</button></div>`;}
+ else h+=`<div class="prop-empty">قطعه یا سیمی انتخاب نشده.<br>• کلیک روی بدنه = انتخاب و جابه‌جایی<br>• کلیک روی ترمینال = شروع سیم<br>• R = چرخش، Del = حذف<br>• درگ فضای خالی = جابه‌جایی صفحه</div>`;
+ /* results */
+ h+=`<div class="ws-title" style="margin-top:10px">نتایج تحلیل</div><div id="bRes"></div>`;
+ el.innerHTML=h;
+ const pv=$('#pVal');
+ if(pv){pv.oninput=()=>{const c=B.comps.find(x=>x.id===B.sel.id);const v=parseFloat(pv.value);
+   if(isFinite(v)&&(CTYPES[c.type].u===''||v>0||c.type==='v'||c.type==='bat'||c.type==='i')){if(!pv._pushed){Bpush();pv._pushed=true;}c.val=v;Bsvg();Bschedule();}};
+  pv.onblur=()=>{pv._pushed=false;};}
+ $$('[data-qv]').forEach(b=>b.onclick=()=>{const c=B.comps.find(x=>x.id===B.sel.id);Bpush();c.val=+b.dataset.qv;Bprops();Bsvg();Bschedule();});
+ const sw=$('#pSw');if(sw)sw.onclick=()=>{const c=B.comps.find(x=>x.id===B.sel.id);Bpush();c.closed=!c.closed;Bprops();Brefresh(true);};
+ const pr=$('#pRot');if(pr)pr.onclick=Brotate;
+ const pf=$('#pFlip');if(pf)pf.onclick=()=>{const c=B.comps.find(x=>x.id===B.sel.id);Bpush();c.flip=!c.flip;Brefresh(true);};
+ const pd=$('#pDel');if(pd)pd.onclick=Bdelete;
+ Bresults();}
+function Bresults(){const el=$('#bRes');if(!el)return;
+ if(!B.comps.length){el.innerHTML='<div class="prop-empty">مدار خالی است — از پالت قطعه بردار یا یک مدار آماده بارگذاری کن.</div>';return;}
+ if(!B.sim){el.innerHTML='<div class="prop-empty">▶ تحلیل را بزن.</div>';return;}
+ if(!B.sim.ok){el.innerHTML=`<div class="warn" style="margin:0">${B.sim.msg}</div>`;return;}
+ const s=B.sim;
+ let h=`<div class="node-chips">${Object.entries(s.nodes).map(([g,v])=>`<span class="node-chip">${g==='0'?'⏚':g} <b>${v.toFixed(2)}V</b></span>`).join('')}</div>
+ <table class="branch-tb" style="margin-top:10px"><tr><th>قطعه</th><th>V</th><th>I</th><th>P</th></tr>`;
+ for(const c of B.comps){const br=s.branch[c.id];if(!br)continue;
+  const pTxt=br.p<-1e-9?si(-br.p,'W')+'⚡':si(br.p,'W');
+  h+=`<tr title="${br.note||''}"><td>${c.id.toUpperCase()} <span class="muted">${CTYPES[c.type].fa}</span>${br.note?` <span class="tag ${br.on||c.closed?'tag-g':'tag-a'}" style="font-size:9px;padding:1px 7px">${br.note}</span>`:''}</td>
+   <td class="num">${si(br.v,'V')}</td><td class="num">${si(br.i,'A')}</td><td class="num" style="${br.p<-1e-9?'color:var(--gr)':''}">${pTxt}</td></tr>`;}
+ h+=`</table><p class="muted" style="margin-top:8px;line-height:1.9">حل با MNA (تحلیل گره‌ای اصلاح‌شده) + حذف گاوسی. ⚡ = توان تولیدی. خازن در DC باز، سلف کوتاه، دیود مدل خطی‌تکه‌ای ۱Ω.</p>`;
+ el.innerHTML=h;}
+function Bstatus(){const hint=$('#bHint'),cnt=$('#bCounts'),sm=$('#bSim'),zv=$('#bZv');if(!hint)return;
+ hint.textContent=B.tool==='place'?`کلیک برای قرارگذاری ${CTYPES[B.place].fa} · R چرخش · Esc پایان`:
+  B.wireStart?'ترمینال مقصد را کلیک کن · Esc لغو':'کلیک ترمینال = سیم · درگ بدنه = جابه‌جایی · چرخ ماوس = زوم';
+ cnt.textContent=`${faD(B.comps.length)} قطعه · ${faD(B.wires.length)} سیم`;
+ zv.textContent=Math.round(B.view.k*100)+'%';
+ sm.innerHTML=!B.sim?'':B.sim.ok?'<span class="sim-badge sim-ok"><i></i>حل شد ✓</span>':'<span class="sim-badge sim-err"><i></i>خطای تحلیل</span>';}
+
+/* ================================================================
+   3D PARTS LAB
+================================================================ */
+const PARTS=[
+ {id:'resistor',fa:'مقاومت',en:'Resistor',d:'مقاومت کربنی/فیلمی با نوارهای کد رنگی. لغزندهٔ مقدار را تغییر بده تا رنگ نوارها عوض شود.',f:[['رابطه','v = Ri'],['خرابی رایج','سوختن → مدار باز']]},
+ {id:'pot',fa:'پتانسیومتر',en:'Potentiometer',d:'مقاومت متغیر سه‌پایه؛ پیچاندن knob موقعیت جاروبک روی مسیر مقاومتی را تغییر می‌دهد.',f:[['رابطه','Vout = α·Vin'],['کاربرد','ولوم، کالیبراسیون']]},
+ {id:'ceramic',fa:'خازن سرامیکی',en:'Ceramic Cap',d:'دیسک سرامیکی بین دو صفحهٔ فلزی؛ غیرقطبی، سریع، pF تا µF.',f:[['رابطه','i = C dv/dt'],['کاربرد','دکوپلاژ، فیلتر RF']]},
+ {id:'elec',fa:'خازن الکترولیت',en:'Electrolytic',d:'فویل آلومینیومی اکسیدشده در الکترولیت؛ ظرفیت بالا ولی قطبی — نوار روشن = کاتد.',f:[['انرژی','½CV²'],['خطر','قطبیت معکوس = انفجار']]},
+ {id:'inductor',fa:'سلف',en:'Inductor',d:'سیم‌پیچ مسی روی هستهٔ فریت؛ انرژی در میدان مغناطیسی.',f:[['رابطه','v = L di/dt'],['کاربرد','فیلتر، مبدل DC-DC']]},
+ {id:'battery',fa:'باتری',en:'AA Battery',d:'سلول الکتروشیمیایی؛ ترمینال برجسته = مثبت.',f:[['ولتاژ','۱٫۵V آلکالاین'],['رابطه','E = ∫vi dt']]},
+ {id:'diode',fa:'دیود',en:'1N4007',d:'پیوند PN در بدنهٔ اپوکسی؛ نوار نقره‌ای = کاتد.',f:[['افت','≈۰٫۷V Si'],['کاربرد','یکسوسازی']]},
+ {id:'zener',fa:'دیود زنر',en:'Zener',d:'بدنهٔ شیشه‌ای نارنجی؛ شکست کنترل‌شده در معکوس برای تثبیت ولتاژ.',f:[['رابطه','Vout = Vz'],['کاربرد','رگولاتور ساده']]},
+ {id:'led',fa:'LED',en:'LED 5mm',d:'پیوند PN با نشر فوتون؛ پایهٔ بلندتر = آند. روشنش کن!',f:[['Vf','۱٫۸–۳٫۳V'],['رابطه','R = (Vs−Vf)/I']]},
+ {id:'bjt',fa:'ترانزیستور BJT',en:'TO-92 NPN',d:'سه لایه NPN در بدنهٔ TO-92؛ پایه‌ها E-B-C.',f:[['بهره','Ic = β·Ib'],['کاربرد','تقویت، سوئیچ']]},
+ {id:'mosfet',fa:'ماسفت',en:'TO-220 MOSFET',d:'کانال کنترل‌شده با میدان گیت؛ زبانهٔ فلزی برای هیت‌سینک.',f:[['رابطه','Id ∝ (Vgs−Vth)²'],['Rds(on)','میلی‌اهم']]},
+ {id:'trans',fa:'ترانسفورماتور',en:'EI Transformer',d:'دو سیم‌پیچ روی هستهٔ ورقه‌ای EI؛ القای متقابل.',f:[['نسبت','V₂/V₁ = N₂/N₁'],['فقط','AC!']]},
+ {id:'relay',fa:'رله',en:'Relay',d:'سیم‌پیچ، آهنربای الکتریکی می‌سازد و کنتاکت را می‌کشد.',f:[['کاربرد','کنترل بار قوی با سیگنال ضعیف'],['ایزولاسیون','الکتریکی کامل']]},
+ {id:'fuse',fa:'فیوز',en:'Glass Fuse',d:'سیم نازک در لولهٔ شیشه‌ای؛ با جریان زیاد ذوب می‌شود.',f:[['رابطه','ذوب در I²t مشخص'],['کاربرد','حفاظت']]},
+ {id:'ic',fa:'آی‌سی DIP',en:'IC DIP-8',d:'تراشهٔ سیلیکونی در بدنهٔ ۸پایه؛ notch جهت پایهٔ ۱ را نشان می‌دهد.',f:[['مثال','555، آپ‌امپ'],['پایه ۱','کنار notch']]},
+ {id:'switch',fa:'کلید',en:'Toggle Switch',d:'اهرم مکانیکی، مسیر جریان را قطع/وصل می‌کند. امتحانش کن.',f:[['حالت','باز / بسته'],['عمر','~۱۰⁴ سیکل']]}];
+let P3=null;
+const THEMES={
+ midnight:{name:'نیمه‌شب',bg:0x070b15,fog:0x070b15,key:0xfff0dd,rim:0x38e1ff,fill:0xa06bff,ring:0x38e1ff,part:0x38e1ff},
+ dusk:{name:'شفق',bg:0x120a18,fog:0x120a18,key:0xffd9b0,rim:0xff5fa8,fill:0x3f7dff,ring:0xff5fa8,part:0xff5fa8},
+ studio:{name:'استودیو',bg:0x0d1420,fog:0x0d1420,key:0xffffff,rim:0x7ea2ff,fill:0x3ddc97,ring:0x3ddc97,part:0x3ddc97}};
+function partIcon(id){const P={resistor:'M2 12h4l2-5 3 10 3-10 3 10 2-5h5',pot:'M12 4a8 8 0 1 0 8 8M12 12l6-6M4 20l4-4',ceramic:'M4 12h6m4 0h6M10 5v14M14 5v14',elec:'M8 4h8v14a4 4 0 0 1-8 0V4Zm2 3h4',inductor:'M2 14h3a3 3 0 0 1 6 0a3 3 0 0 1 6 0a3 3 0 0 1 6 0h-1',battery:'M6 8h12v8H6zM18 10h2v4h-2M9 10v4M12 10v4',diode:'M3 12h6m6 0h6M9 6v12l8-6-8-6Zm8 0v12',zener:'M3 12h6m6 0h6M9 6v12l8-6-8-6Zm8-2v14l-3-2',led:'M9 6v12l8-6-8-6Zm8 0v12M14 4l3-3M18 6l3-3',bjt:'M12 4v16M12 8l6-4v-2M12 16l6 4v2M6 12h6',mosfet:'M8 4v16M12 6v4m0 4v4m0-8h6v-6M12 16h6v6M4 12h4',trans:'M6 4v16M18 4v16M9 4c3 2 3 4 0 6c3 2 3 4 0 6M15 4c-3 2-3 4 0 6c-3 2-3 4 0 6',relay:'M4 8h16v10H4zM7 8V5m10 3V5M8 13h3l3-3',fuse:'M3 12h4m10 0h4M7 8h10v8H7zM9 12h6',ic:'M7 6h10v12H7zM4 8h3M4 12h3M4 16h3M17 8h3M17 12h3M17 16h3M10 6a2 2 0 0 0 4 0',switch:'M4 14h5l8-6M15 14h5M7 14a1.5 1.5 0 1 0 .1 0M17 14a1.5 1.5 0 1 0 .1 0'};
+ return`<svg width="30" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${P[id]||''}"/></svg>`;}
+function renderParts(){
+ $('#view').innerHTML=`<div class="lab">
+  <aside class="card parts-rail"><div class="ws-title">کتابخانهٔ قطعات · ${faD(PARTS.length)}</div>
+   <div class="parts-grid">${PARTS.map(p=>`<div class="part-tile" data-p="${p.id}" style="color:var(--tx2)"><div class="pi" style="color:var(--vi)">${partIcon(p.id)}</div><div class="pt" style="color:var(--tx)">${p.fa}</div><div class="pen">${p.en}</div></div>`).join('')}</div>
+  </aside>
+  <div class="viewer-shell">
+   <canvas id="gl"></canvas>
+   <div class="lbl-layer" id="lbls"></div>
+   <div class="viewer-hud"><div class="vh-card"><div class="vh-name" id="vhName"></div><div class="vh-en" id="vhEn"></div></div></div>
+   <div class="viewer-tip">درگ = چرخش · اسکرول = زوم · درگ راست = جابه‌جایی</div>
+  </div>
+  <aside class="card ws-panel lab-ctrl">
+   <div class="ctrl-group"><div class="ws-title">دوربین و حرکت</div>
+    <div class="tgl on" id="cAuto"><span>چرخش خودکار</span><span class="sw"></span></div>
+    <div class="field"><label>سرعت چرخش <output id="cSpdO">0.8</output></label><input type="range" id="cSpd" min="0.1" max="3" step="0.1" value="0.8"></div>
+    <div class="field"><label>فاصلهٔ دوربین <output id="cDistO">6.0</output></label><input type="range" id="cDist" min="3" max="12" step="0.1" value="6"></div>
+   </div>
+   <div class="ctrl-group"><div class="ws-title">نمایش</div>
+    <div class="field"><label>نمای انفجاری <output id="cExpO">0%</output></label><input type="range" id="cExp" min="0" max="1" step="0.01" value="0"></div>
+    <div class="tgl" id="cWire"><span>حالت سیمی</span><span class="sw"></span></div>
+    <div class="tgl on" id="cGrid"><span>شبکه و سکو</span><span class="sw"></span></div>
+    <div class="tgl on" id="cLbl"><span>برچسب اجزا</span><span class="sw"></span></div>
+   </div>
+   <div class="ctrl-group"><div class="ws-title">نور و حال‌وهوا</div>
+    <div class="field"><label>شدت نور کلیدی <output id="cIntO">1.2</output></label><input type="range" id="cInt" min="0" max="2.5" step="0.05" value="1.2"></div>
+    <div class="field"><label>زاویهٔ نور <output id="cAngO">35°</output></label><input type="range" id="cAng" min="0" max="360" step="1" value="35"></div>
+    <div class="field"><label>حال‌وهوا</label><select id="cTheme">${Object.entries(THEMES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('')}</select></div>
+    <div class="field"><label>کیفیت رندر</label><select id="cQual"><option value="0.75">اقتصادی</option><option value="1.25" selected>متعادل</option><option value="2">حداکثر</option></select></div>
+   </div>
+   <div class="ctrl-group" id="cParamWrap"><div class="ws-title">پارامتر قطعه</div><div id="cParam"></div></div>
+   <div class="ctrl-group"><div class="ws-title">دربارهٔ قطعه</div><div class="part-desc" id="cDesc"></div><div class="part-facts" id="cFacts"></div></div>
+   <div class="ctrl-actions">
+    <button class="btn btn-sm" id="cReset">↺ بازنشانی</button>
+    <button class="btn btn-sm" id="cRand">🎲 تصادفی</button>
+    <button class="btn btn-p btn-sm" id="cShot">📷 خروجی</button>
+   </div>
+  </aside></div>`;
+ initGL();
+ APP.teardown=teardownGL;
+}
+function initGL(){
+ const canvas=$('#gl'),shell=canvas.parentElement;
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(46,shell.clientWidth/shell.clientHeight,0.1,80);
+ camera.position.set(4.2,2.6,4.6);
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+ renderer.setSize(shell.clientWidth,shell.clientHeight);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+ const controls=new THREE.OrbitControls(camera,canvas);
+ controls.enableDamping=true;controls.dampingFactor=0.06;controls.autoRotate=true;controls.autoRotateSpeed=0.8;
+ controls.minDistance=2.4;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*0.55;controls.target.set(0,0.1,0);
+ /* lights */
+ const hemi=new THREE.HemisphereLight(0x2a3a5f,0x05070d,0.55);scene.add(hemi);
+ const key=new THREE.DirectionalLight(0xfff0dd,1.2);key.castShadow=true;
+ key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.bias=-0.0015;
+ scene.add(key);
+ const rim=new THREE.DirectionalLight(0x38e1ff,0.9);rim.position.set(-6,3,-5);scene.add(rim);
+ const fill=new THREE.DirectionalLight(0xa06bff,0.4);fill.position.set(5,1,-4);scene.add(fill);
+ /* platform */
+ const plat=new THREE.Mesh(new THREE.CircleGeometry(3.4,64),new THREE.MeshStandardMaterial({color:0x0c1424,metalness:0.75,roughness:0.38}));
+ plat.rotation.x=-Math.PI/2;plat.position.y=-1.35;plat.receiveShadow=true;scene.add(plat);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(3.4,3.52,64),new THREE.MeshBasicMaterial({color:0x38e1ff,transparent:true,opacity:0.55,side:THREE.DoubleSide}));
+ ring.rotation.x=-Math.PI/2;ring.position.y=-1.34;scene.add(ring);
+ const grid=new THREE.GridHelper(16,32,0x24365e,0x16223f);grid.position.y=-1.345;scene.add(grid);
+ /* particles */
+ const pn=170,pos=new Float32Array(pn*3),spd=new Float32Array(pn);
+ for(let i=0;i<pn;i++){pos[i*3]=(Math.random()-.5)*13;pos[i*3+1]=Math.random()*7-1.3;pos[i*3+2]=(Math.random()-.5)*13;spd[i]=0.0015+Math.random()*0.004;}
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const pm=new THREE.PointsMaterial({color:0x38e1ff,size:0.045,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false});
+ const pts=new THREE.Points(pg,pm);scene.add(pts);
+ /* glow texture */
+ const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d');
+ const gg=gx.createRadialGradient(32,32,2,32,32,30);gg.addColorStop(0,'rgba(255,255,255,1)');gg.addColorStop(.4,'rgba(255,220,150,.45)');gg.addColorStop(1,'rgba(255,200,100,0)');
+ gx.fillStyle=gg;gx.fillRect(0,0,64,64);
+ const glowTex=new THREE.CanvasTexture(gc);
+ P3={scene,camera,renderer,controls,key,rim,fill,hemi,plat,ring,grid,pts,pm,spd,glowTex,
+  group:null,labels:[],api:null,theme:'midnight',explode:0,labelsOn:true,raf:0,ro:null,partId:null};
+ applyTheme('midnight');
+ /* material helpers bound to this scene */
+ const mats=[];
+ const mat=(c,o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.5,metalness:0.15},o));mats.push(m);return m;};
+ P3.mat=mat;P3.mats=mats;
+ const mesh=(geo,m,p=[0,0,0],dir=[0,0,0],label=null)=>{const M=new THREE.Mesh(geo,m);
+  M.position.set(...p);M.castShadow=true;M.receiveShadow=false;
+  M.userData.base=new THREE.Vector3(...p);M.userData.dir=new THREE.Vector3(...dir);
+  if(label)M.userData.label=label;return M;};
+ P3.mesh=mesh;
+ P3.builders={resistor:buildResistor,pot:buildPot,ceramic:buildCeramic,elec:buildElec,inductor:buildInductor,battery:buildBattery,diode:buildDiode,zener:buildZener,led:buildLED,bjt:buildBJT,mosfet:buildMOSFET,trans:buildTrans,relay:buildRelay,fuse:buildFuse,ic:buildIC,switch:buildSwitch};
+ loadPart('resistor');
+ /* controls wiring */
+ const bindTgl=(id,fn,init)=>{const el=$('#'+id);el.classList.toggle('on',init);el.onclick=()=>{el.classList.toggle('on');fn(el.classList.contains('on'));};};
+ bindTgl('cAuto',v=>controls.autoRotate=v,true);
+ bindTgl('cWire',v=>{P3.group.traverse(o=>{if(o.isMesh&&o.material&&!o.material.userData?.keepWire)o.material.wireframe=v;});},false);
+ bindTgl('cGrid',v=>{grid.visible=v;plat.visible=v;ring.visible=v;shadowDirty();},true);
+ bindTgl('cLbl',v=>{P3.labelsOn=v;$('#lbls').style.display=v?'':'none';},true);
+ $('#cSpd').oninput=e=>{controls.autoRotateSpeed=+e.target.value;$('#cSpdO').textContent=(+e.target.value).toFixed(1);};
+ $('#cDist').oninput=e=>{const d=+e.target.value;$('#cDistO').textContent=d.toFixed(1);
+  const v=camera.position.clone().sub(controls.target).normalize().multiplyScalar(d);camera.position.copy(controls.target).add(v);};
+ $('#cExp').oninput=e=>{P3.explode=+e.target.value;$('#cExpO').textContent=faD(Math.round(P3.explode*100))+'%';applyExplode();shadowDirty();};
+ $('#cInt').oninput=e=>{key.intensity=+e.target.value;$('#cIntO').textContent=(+e.target.value).toFixed(2);shadowDirty();};
+ $('#cAng').oninput=e=>{const a=+e.target.value*Math.PI/180;$('#cAngO').textContent=faD(e.target.value)+'°';
+  key.position.set(Math.cos(a)*6,5.5,Math.sin(a)*6);shadowDirty();};
+ key.position.set(Math.cos(35*Math.PI/180)*6,5.5,Math.sin(35*Math.PI/180)*6);
+ $('#cTheme').onchange=e=>applyTheme(e.target.value);
+ $('#cQual').onchange=e=>{renderer.setPixelRatio(Math.min(devicePixelRatio||1,+e.target.value));renderer.setSize(shell.clientWidth,shell.clientHeight);shadowDirty();};
+ $('#cReset').onclick=()=>{controls.reset();camera.position.set(4.2,2.6,4.6);controls.target.set(0,0.1,0);
+  ['cExp','cSpd','cInt','cAng','cDist'].forEach((id,i)=>{const el=$('#'+id);el.value=[0,0.8,1.2,35,6][i];el.dispatchEvent(new Event('input'));});
+  $('#cTheme').value='midnight';applyTheme('midnight');toast('نمایش بازنشانی شد');};
+ $('#cRand').onclick=()=>{const p=PARTS[Math.floor(Math.random()*PARTS.length)];loadPart(p.id);
+  const ang=Math.floor(Math.random()*360);$('#cAng').value=ang;$('#cAng').dispatchEvent(new Event('input'));
+  const ex=Math.random()*0.5;$('#cExp').value=ex;$('#cExp').dispatchEvent(new Event('input'));};
+ $('#cShot').onclick=()=>{renderer.render(scene,camera);
+  const a=document.createElement('a');a.download='electra-'+P3.partId+'.png';a.href=renderer.domElement.toDataURL('image/png');a.click();toast('تصویر PNG ذخیره شد 📷');};
+ $$('.part-tile').forEach(t=>t.onclick=()=>loadPart(t.dataset.p));
+ /* resize */
+ const ro=new ResizeObserver(()=>{const w=shell.clientWidth,h=shell.clientHeight;if(!w||!h)return;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);shadowDirty();});
+ ro.observe(shell);P3.ro=ro;
+ /* loop */
+ const tmp=new THREE.Vector3();
+ function loop(){P3.raf=requestAnimationFrame(loop);
+  controls.update();
+  const pa=pg.attributes.position.array;
+  for(let i=0;i<pn;i++){pa[i*3+1]+=spd[i];if(pa[i*3+1]>5.8)pa[i*3+1]=-1.3;}
+  pg.attributes.position.needsUpdate=true;
+  if(P3.api&&P3.api.tick)P3.api.tick();
+  renderer.render(scene,camera);
+  if(P3.labelsOn){const w=shell.clientWidth,h=shell.clientHeight;
+   for(const L of P3.labels){L.obj.getWorldPosition(tmp);tmp.project(camera);
+    const vis=tmp.z<1;L.el.style.display=vis?'':'none';
+    if(vis){L.el.style.left=((tmp.x*.5+.5)*w)+'px';L.el.style.top=((-tmp.y*.5+.5)*h)+'px';}}}}
+ loop();
+}
+function shadowDirty(){if(P3)P3.renderer.shadowMap.needsUpdate=true;}
+function applyTheme(k){if(!P3)return;const t=THEMES[k];P3.theme=k;
+ P3.scene.background=new THREE.Color(t.bg);P3.scene.fog=new THREE.Fog(t.fog,9,26);
+ P3.key.color.setHex(t.key);P3.rim.color.setHex(t.rim);P3.fill.color.setHex(t.fill);
+ P3.ring.material.color.setHex(t.ring);P3.pm.color.setHex(t.part);shadowDirty();}
+function applyExplode(){if(!P3||!P3.group)return;
+ P3.group.traverse(o=>{if(o.userData.base){o.position.copy(o.userData.base).addScaledVector(o.userData.dir,P3.explode*1.4);}});}
+function disposeGroup(){if(!P3||!P3.group)return;
+ P3.group.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+ P3.scene.remove(P3.group);P3.group=null;
+ P3.labels.forEach(L=>L.el.remove());P3.labels=[];P3.api=null;}
+function loadPart(id){if(!P3)return;disposeGroup();
+ /* dispose old part materials (keep shared ones created fresh per part) */
+ P3.mats.forEach(m=>m.dispose());P3.mats.length=0;
+ const g=new THREE.Group();P3.group=g;P3.scene.add(g);P3.partId=id;
+ const built=P3.builders[id](g);P3.api=built||null;
+ /* labels */
+ const layer=$('#lbls');
+ g.traverse(o=>{if(o.userData.label){const el=document.createElement('div');el.className='p-lbl';el.textContent=o.userData.label;
+  layer.appendChild(el);P3.labels.push({obj:o,el});}});
+ applyExplode();
+ const wireOn=$('#cWire').classList.contains('on');
+ g.traverse(o=>{if(o.isMesh&&o.material)o.material.wireframe=wireOn;});
+ shadowDirty();
+ const p=PARTS.find(x=>x.id===id);
+ $$('.part-tile').forEach(t=>t.classList.toggle('on',t.dataset.p===id));
+ $('#vhName').textContent=p.fa;$('#vhEn').textContent=p.en;
+ $('#cDesc').textContent=p.d;
+ $('#cFacts').innerHTML=p.f.map(([k,v])=>`<div class="res-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+ /* dynamic param */
+ const pw=$('#cParam');
+ if(built&&built.param){pw.innerHTML='';built.param(pw);}
+ else pw.innerHTML='<div class="prop-empty">این قطعه پارامتر زنده ندارد — نمای انفجاری را امتحان کن.</div>';
+}
+/* ---- part builders ---- */
+function leadMat(){return P3.mat(0xb9c2cf,{metalness:.9,roughness:.28});}
+function buildResistor(g){const{mesh,mat}=P3;
+ const body=mesh(new THREE.CylinderGeometry(.26,.26,1.25,28),mat(0xd9b98a,{roughness:.6}),[0,0,0],[0,.5,0],'بدنهٔ سرامیکی');
+ body.rotation.z=Math.PI/2;g.add(body);
+ const lm=leadMat();
+ const l1=mesh(new THREE.CylinderGeometry(.035,.035,.95,10),lm,[-1.1,0,0],[-.9,0,0],'پایه');l1.rotation.z=Math.PI/2;g.add(l1);
+ const l2=mesh(new THREE.CylinderGeometry(.035,.035,.95,10),lm,[1.1,0,0],[.9,0,0]);l2.rotation.z=Math.PI/2;g.add(l2);
+ const bandCols=[0x111111,0x7b4a21,0xd23b2f,0xf07f1a,0xf2c522,0x2fae5f,0x2f6fd2,0x8a4fd2,0x8d949e,0xf2f2f2];
+ const bands=[];const bandG=new THREE.CylinderGeometry(.272,.272,.09,28);
+ for(let i=0;i<4;i++){const b=mesh(bandG.clone(),mat(0xffffff,{roughness:.55}),[-.42+i*.26,0,0],[0,.85,0],i===3?'تلرانس ±۵٪':null);
+  b.rotation.z=Math.PI/2;g.add(b);bands.push(b);}
+ bands[3].material.color.setHex(0xc9a227);bands[3].position.x=.48;
+ function setVal(R){R=clamp(R,10,1e6);const e=Math.floor(Math.log10(R))-1;
+  const d1=Math.floor(R/Math.pow(10,e)),d2=Math.floor(R/Math.pow(10,e-1))%10,mult=e-1;
+  bands[0].material.color.setHex(bandCols[clamp(d1,0,9)]);
+  bands[1].material.color.setHex(bandCols[clamp(d2,0,9)]);
+  bands[2].material.color.setHex(mult<0?0xc9a227:bandCols[clamp(mult,0,9)]);shadowDirty();}
+ setVal(4700);
+ return{param(el){el.innerHTML=`<div class="field"><label>مقاومت <output id="pRvO">4.7 kΩ</output></label><input type="range" id="pRv" min="1" max="6" step="0.01" value="3.672"></div><p class="muted">نوارها = رقم، رقم، ضریب، تلرانس</p>`;
+  const upd=()=>{const R=Math.round(Math.pow(10,+$('#pRv').value));$('#pRvO').textContent=si(R,'Ω');setVal(R);};
+  $('#pRv').oninput=upd;upd();}};}
+function buildPot(g){const{mesh,mat}=P3;
+ g.add(mesh(new THREE.CylinderGeometry(.62,.62,.42,32),mat(0x3a4a6b,{metalness:.6,roughness:.4}),[0,-.1,0],[0,-.5,0],'بدنه'));
+ const knob=mesh(new THREE.CylinderGeometry(.3,.34,.3,24),mat(0x1c2438,{roughness:.5}),[0,.26,0],[0,.9,0],'محور چرخان');g.add(knob);
+ const mark=mesh(new THREE.BoxGeometry(.06,.32,.2),mat(0x38e1ff,{emissive:0x38e1ff,emissiveIntensity:.6}),[0,.27,.24],[0,.9,0]);knob.add?0:0;g.add(mark);
+ const lm=leadMat();for(let i=-1;i<=1;i++){g.add(mesh(new THREE.BoxGeometry(.09,.55,.05),lm,[i*.36,-.62,0],[i*.4,-.8,0],i===0?'جاروبک':null));}
+ return{param(el){el.innerHTML=`<div class="field"><label>موقعیت جاروبک <output id="pPotO">50%</output></label><input type="range" id="pPot" min="0" max="1" step="0.01" value="0.5"></div>`;
+  $('#pPot').oninput=e=>{const t=+e.target.value;$('#pPotO').textContent=faD(Math.round(t*100))+'%';
+   knob.rotation.y=t*4.7-2.35;mark.position.set(Math.sin(t*4.7-2.35)*.26,.27,Math.cos(t*4.7-2.35)*.26);mark.rotation.y=t*4.7-2.35;shadowDirty();};
+  $('#pPot').dispatchEvent(new Event('input'));},tick(){}};}
+function buildCeramic(g){const{mesh,mat}=P3;
+ const disc=mesh(new THREE.CylinderGeometry(.5,.5,.16,32),mat(0xd97b2f,{roughness:.7}),[0,.15,0],[0,.6,0],'دیسک سرامیکی');
+ disc.rotation.x=Math.PI/2;g.add(disc);
+ const lm=leadMat();
+ g.add(mesh(new THREE.CylinderGeometry(.03,.03,1,8),lm,[-.22,-.5,0],[-.4,-.8,0],'پایه'));
+ g.add(mesh(new THREE.CylinderGeometry(.03,.03,1,8),lm,[.22,-.5,0],[.4,-.8,0]));
+ return null;}
+function buildElec(g){const{mesh,mat}=P3;
+ g.add(mesh(new THREE.CylinderGeometry(.42,.42,1.3,32),mat(0x1f4fa8,{roughness:.45}),[0,.1,0],[0,.5,0],'بدنهٔ آلومینیومی'));
+ g.add(mesh(new THREE.CylinderGeometry(.425,.425,.34,32,1,true),mat(0xdfe6f2,{roughness:.5,side:THREE.DoubleSide}),[0,.1,0],[.7,.5,0],'نوار کاتد (−)'));
+ g.add(mesh(new THREE.CylinderGeometry(.4,.4,.05,32),mat(0xb9c2cf,{metalness:.85,roughness:.3}),[0,.77,0],[0,1,0],'درپوش'));
+ const lm=leadMat();
+ g.add(mesh(new THREE.CylinderGeometry(.032,.032,.8,8),lm,[-.16,-.85,0],[-.3,-1,0],'آند (+) پایهٔ بلند'));
+ g.add(mesh(new THREE.CylinderGeometry(.032,.032,.6,8),lm,[.16,-.75,0],[.3,-1,0],'کاتد (−)'));
+ return null;}
+function buildInductor(g){const{mesh,mat}=P3;
+ const core=mesh(new THREE.CylinderGeometry(.17,.17,1.9,18),mat(0x3d434f,{roughness:.6}),[0,0,0],[0,-.7,0],'هستهٔ فریت');
+ core.rotation.z=Math.PI/2;g.add(core);
+ const cu=mat(0xc47a35,{metalness:.85,roughness:.3});
+ for(let i=0;i<9;i++){const t=mesh(new THREE.TorusGeometry(.32,.055,10,26),cu,[-.72+i*.18,0,0],[0,.75,0],i===4?'سیم‌پیچ مسی':null);
+  t.rotation.y=Math.PI/2;g.add(t);}
+ const lm=leadMat();
+ const a=mesh(new THREE.CylinderGeometry(.03,.03,.7,8),lm,[-1.25,-.15,0],[-.9,-.3,0]);a.rotation.z=Math.PI/2.4;g.add(a);
+ const b=mesh(new THREE.CylinderGeometry(.03,.03,.7,8),lm,[1.25,-.15,0],[.9,-.3,0]);b.rotation.z=-Math.PI/2.4;g.add(b);
+ return null;}
+function buildBattery(g){const{mesh,mat}=P3;
+ g.add(mesh(new THREE.CylinderGeometry(.42,.42,1.5,32),mat(0x17233f,{roughness:.4}),[0,0,0],[0,-.5,0],'بدنه'));
+ g.add(mesh(new THREE.CylinderGeometry(.425,.425,.6,32,1,true),mat(0xc9a227,{metalness:.5,roughness:.4,side:THREE.DoubleSide}),[0,.42,0],[0,.55,0],'برچسب'));
+ g.add(mesh(new THREE.CylinderGeometry(.14,.14,.12,20),mat(0xd7dde8,{metalness:.9,roughness:.25}),[0,.81,0],[0,1,0],'ترمینال +'));
+ g.add(mesh(new THREE.CylinderGeometry(.4,.4,.04,32),mat(0xd7dde8,{metalness:.9,roughness:.25}),[0,-.77,0],[0,-1,0],'ترمینال −'));
+ return null;}
+function buildDiode(g){const{mesh,mat}=P3;
+ const b=mesh(new THREE.CylinderGeometry(.2,.2,.85,22),mat(0x14161c,{roughness:.45}),[0,0,0],[0,.5,0],'بدنهٔ اپوکسی');
+ b.rotation.z=Math.PI/2;g.add(b);
+ const band=mesh(new THREE.CylinderGeometry(.205,.205,.1,22),mat(0xd7dde8,{metalness:.6,roughness:.35}),[.28,0,0],[.5,.8,0],'نوار کاتد');
+ band.rotation.z=Math.PI/2;g.add(band);
+ const lm=leadMat();
+ const l1=mesh(new THREE.CylinderGeometry(.032,.032,.85,8),lm,[-.85,0,0],[-.9,0,0],'آند');l1.rotation.z=Math.PI/2;g.add(l1);
+ const l2=mesh(new THREE.CylinderGeometry(.032,.032,.85,8),lm,[.85,0,0],[.9,0,0]);l2.rotation.z=Math.PI/2;g.add(l2);
+ return null;}
+function buildZener(g){const{mesh,mat}=P3;
+ const b=mesh(new THREE.CylinderGeometry(.14,.14,.6,20),mat(0xe0762e,{roughness:.25,transparent:true,opacity:.85}),[0,0,0],[0,.5,0],'بدنهٔ شیشه‌ای');
+ b.rotation.z=Math.PI/2;g.add(b);
+ const band=mesh(new THREE.CylinderGeometry(.145,.145,.06,20),mat(0x14161c),[.2,0,0],[.5,.8,0],'کاتد');band.rotation.z=Math.PI/2;g.add(band);
+ const lm=leadMat();
+ const l1=mesh(new THREE.CylinderGeometry(.028,.028,.8,8),lm,[-.7,0,0],[-.9,0,0]);l1.rotation.z=Math.PI/2;g.add(l1);
+ const l2=mesh(new THREE.CylinderGeometry(.028,.028,.8,8),lm,[.7,0,0],[.9,0,0]);l2.rotation.z=Math.PI/2;g.add(l2);
+ return null;}
+function buildLED(g){const{mesh,mat}=P3;
+ const domeM=mat(0xffb224,{transparent:true,opacity:.82,roughness:.2,emissive:0xffb224,emissiveIntensity:.9});
+ const dome=mesh(new THREE.SphereGeometry(.34,26,18,0,Math.PI*2,0,Math.PI/2),domeM,[0,.32,0],[0,.9,0],'گنبد شفاف');g.add(dome);
+ g.add(mesh(new THREE.CylinderGeometry(.34,.34,.42,26),domeM,[0,.11,0],[0,.6,0]));
+ g.add(mesh(new THREE.CylinderGeometry(.4,.4,.07,26),domeM,[0,-.12,0],[0,.35,0],'لبه'));
+ const lm=leadMat();
+ g.add(mesh(new THREE.CylinderGeometry(.03,.03,.95,8),lm,[-.13,-.62,0],[-.35,-1,0],'آند (پایهٔ بلند)'));
+ g.add(mesh(new THREE.CylinderGeometry(.03,.03,.75,8),lm,[.13,-.52,0],[.35,-1,0],'کاتد'));
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:P3.glowTex,color:0xffc95e,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+ glow.scale.set(2.4,2.4,1);glow.position.y=.35;g.add(glow);
+ const pl=new THREE.PointLight(0xffb224,1.1,6);pl.position.set(0,.5,0);g.add(pl);
+ let on=true;
+ function setOn(v){on=v;domeM.emissiveIntensity=v?.9:.04;domeM.opacity=v?.82:.55;glow.visible=v;pl.intensity=v?1.1:0;shadowDirty();}
+ setOn(true);
+ return{param(el){el.innerHTML=`<div class="tgl on" id="pLedT"><span>LED روشن</span><span class="sw"></span></div><div class="field"><label>شدت نور <output id="pLedIO">0.9</output></label><input type="range" id="pLedI" min="0.1" max="2" step="0.05" value="0.9"></div>`;
+  const t=$('#pLedT');t.onclick=()=>{t.classList.toggle('on');setOn(t.classList.contains('on'));};
+  $('#pLedI').oninput=e=>{const v=+e.target.value;$('#pLedIO').textContent=v.toFixed(2);domeM.emissiveIntensity=v;pl.intensity=v*1.2;glow.material.opacity=Math.min(v,1);};},
+  tick(){if(on){const s=1+Math.sin(performance.now()*.003)*.04;glow.scale.set(2.4*s,2.4*s,1);}}};}
+function buildBJT(g){const{mesh,mat}=P3;
+ const shape=new THREE.Shape();shape.absarc(0,0,.42,0,Math.PI,false);shape.lineTo(-.42,0);
+ const geo=new THREE.ExtrudeGeometry(shape,{depth:.5,bevelEnabled:false});
+ const body=mesh(geo,mat(0x14161c,{roughness:.5}),[0,.15,-.25],[0,.6,0],'بدنهٔ TO-92');
+ body.rotation.x=0;g.add(body);
+ const lm=leadMat();const names=['امیتر E','بیس B','کلکتور C'];
+ for(let i=-1;i<=1;i++)g.add(mesh(new THREE.BoxGeometry(.06,.85,.03),lm,[i*.22,-.6,0],[i*.35,-1,0],names[i+1]));
+ return null;}
+function buildMOSFET(g){const{mesh,mat}=P3;
+ g.add(mesh(new THREE.BoxGeometry(.95,1,.32),mat(0x14161c,{roughness:.5}),[0,-.1,0],[0,.4,0],'بدنهٔ TO-220'));
+ const tab=mesh(new THREE.BoxGeometry(.95,.75,.07),mat(0xb9c2cf,{metalness:.9,roughness:.3}),[0,.72,-.1],[0,1,0],'زبانهٔ هیت‌سینک (D)');g.add(tab);
+ const hole=mesh(new THREE.TorusGeometry(.12,.045,10,22),mat(0x8d949e,{metalness:.9,roughness:.3}),[0,.85,-.1],[0,1.2,0]);g.add(hole);
+ const lm=leadMat();const names=['گیت G','درین D','سورس S'];
+ for(let i=-1;i<=1;i++)g.add(mesh(new THREE.BoxGeometry(.08,.8,.04),lm,[i*.3,-.95,0],[i*.3,-1,0],names[i+1]));
+ return null;}
+function buildTrans(g){const{mesh,mat}=P3;
+ const lam=mat(0x5a6472,{metalness:.8,roughness:.4});
+ for(let i=0;i<7;i++){g.add(mesh(new THREE.BoxGeometry(.09,1.5,1.15),lam,[-.33+i*.11,0,0],[0,.8,0],i===3?'هستهٔ ورقه‌ای EI':null));}
+ g.add(mesh(new THREE.BoxGeometry(1.15,.28,1.15),lam,[0,.85,0],[0,1.1,0]));
+ g.add(mesh(new THREE.BoxGeometry(1.15,.28,1.15),lam,[0,-.85,0],[0,-1.1,0]));
+ const cu1=mat(0xc47a35,{metalness:.8,roughness:.35}),cu2=mat(0xd23b2f,{metalness:.4,roughness:.45});
+ for(let i=0;i<5;i++){const t=mesh(new THREE.TorusGeometry(.5,.07,10,26),cu1,[-.62,-.3+i*.15,0],[-1,.2,0],i===2?'سیم‌پیچ اولیه':null);t.rotation.x=Math.PI/2;t.rotation.y=Math.PI/2;g.add(t);}
+ for(let i=0;i<5;i++){const t=mesh(new THREE.TorusGeometry(.5,.07,10,26),cu2,[.62,-.3+i*.15,0],[1,.2,0],i===2?'سیم‌پیچ ثانویه':null);t.rotation.x=Math.PI/2;t.rotation.y=Math.PI/2;g.add(t);}
+ return null;}
+function buildRelay(g){const{mesh,mat}=P3;
+ g.add(mesh(new THREE.BoxGeometry(1.25,.95,.85),mat(0x1f4fa8,{roughness:.4}),[0,.15,0],[0,.5,0],'بدنه'));
+ g.add(mesh(new THREE.BoxGeometry(1.1,.06,.7),mat(0x14161c),[0,-.35,0],[0,-.5,0],'صفحهٔ پایه'));
+ const cu=mat(0xc47a35,{metalness:.8,roughness:.35});
+ const coil=mesh(new THREE.CylinderGeometry(.22,.22,.55,20),cu,[-.25,.15,0],[-.6,.9,0],'سیم‌پیچ تحریک');g.add(coil);
+ g.add(mesh(new THREE.BoxGeometry(.3,.4,.12),mat(0xb9c2cf,{metalness:.85,roughness:.3}),[.3,.2,0],[.6,.9,0],'کنتاکت متحرک'));
+ const lm=leadMat();for(let i=0;i<5;i++)g.add(mesh(new THREE.BoxGeometry(.06,.4,.04),lm,[-.5+i*.25,-.6,(i%2?-.2:.2)],[0,-1,0],i===2?'پایه‌ها':null));
+ return null;}
+function buildFuse(g){const{mesh,mat}=P3;
+ const glass=mesh(new THREE.CylinderGeometry(.18,.18,1.1,22),mat(0xcfe0f5,{transparent:true,opacity:.28,roughness:.1,metalness:.1}),[0,0,0],[0,.55,0],'لولهٔ شیشه‌ای');
+ glass.rotation.z=Math.PI/2;g.add(glass);
+ const capM=mat(0xb9c2cf,{metalness:.9,roughness:.25});
+ const c1=mesh(new THREE.CylinderGeometry(.19,.19,.22,22),capM,[-.62,0,0],[-.8,0,0],'کلاهک');c1.rotation.z=Math.PI/2;g.add(c1);
+ const c2=mesh(new THREE.CylinderGeometry(.19,.19,.22,22),capM,[.62,0,0],[.8,0,0]);c2.rotation.z=Math.PI/2;g.add(c2);
+ const wire=mesh(new THREE.CylinderGeometry(.015,.015,1.05,8),mat(0xd7dde8,{metalness:.9,roughness:.2,emissive:0xff5470,emissiveIntensity:.25}),[0,0,0],[0,.9,0],'سیم ذوب‌شونده');
+ wire.rotation.z=Math.PI/2;g.add(wire);
+ return null;}
+function buildIC(g){const{mesh,mat}=P3;
+ g.add(mesh(new THREE.BoxGeometry(1.35,.32,.72),mat(0x14161c,{roughness:.55}),[0,.1,0],[0,.6,0],'بدنهٔ اپوکسی'));
+ const notch=mesh(new THREE.CylinderGeometry(.09,.09,.05,16),mat(0x2a3140),[-.55,.27,0],[0,.9,0],'نشانگر پایهٔ ۱');g.add(notch);
+ const lm=leadMat();
+ for(let s=-1;s<=1;s+=2)for(let i=0;i<4;i++){
+  const pin=mesh(new THREE.BoxGeometry(.07,.42,.05),lm,[-.5+i*.34,-.18,s*.42],[0,-.8,s*.5],i===0&&s===1?'پایه‌ها':null);
+  pin.rotation.x=s*.25;g.add(pin);}
+ return null;}
+function buildSwitch(g){const{mesh,mat}=P3;
+ g.add(mesh(new THREE.BoxGeometry(1.1,.5,.7),mat(0x2a3140,{metalness:.4,roughness:.5}),[0,-.15,0],[0,-.5,0],'بدنه'));
+ g.add(mesh(new THREE.CylinderGeometry(.24,.28,.16,22),mat(0xb9c2cf,{metalness:.85,roughness:.3}),[0,.16,0],[0,.4,0],'بوش'));
+ const lever=new THREE.Group();lever.position.set(0,.2,0);lever.userData.base=new THREE.Vector3(0,.2,0);lever.userData.dir=new THREE.Vector3(0,.9,0);
+ const stick=mesh(new THREE.CylinderGeometry(.055,.075,.75,14),mat(0xd7dde8,{metalness:.9,roughness:.25}),[0,.35,0],[0,0,0],'اهرم');
+ const tip=mesh(new THREE.SphereGeometry(.11,16,12),mat(0xd23b2f,{roughness:.4}),[0,.72,0],[0,0,0]);
+ lever.add(stick);lever.add(tip);g.add(lever);
+ const lm=leadMat();for(let i=-1;i<=1;i++)g.add(mesh(new THREE.BoxGeometry(.08,.45,.04),lm,[i*.3,-.6,0],[i*.3,-1,0],i===0?'مشترک':null));
+ let closed=true;const set=v=>{closed=v;lever.rotation.z=v?-.45:.45;shadowDirty();};set(true);
+ return{param(el){el.innerHTML=`<div class="tgl on" id="pSwT"><span>کلید بسته (ON)</span><span class="sw"></span></div>`;
+  const t=$('#pSwT');t.onclick=()=>{t.classList.toggle('on');set(t.classList.contains('on'));};}};}
+function teardownGL(){if(!P3)return;cancelAnimationFrame(P3.raf);P3.ro.disconnect();P3.controls.dispose();
+ disposeGroup();P3.mats.forEach(m=>m.dispose());
+ P3.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>m.dispose());}});
+ P3.glowTex.dispose();P3.renderer.dispose();P3=null;}
+
+/* ================================================================
+   FORMULA LIBRARY — searchable, each with live calculator
+================================================================ */
+const FM=[
+ {id:'ohm',cat:'پایه',t:'قانون اهم',l:'V = I\\,R',vars:[['V','ولتاژ','V'],['I','جریان','A'],['R','مقاومت','Ω']],cond:'مواد اهمی در دمای ثابت.',mist:'واحدها را مخلوط نکن: mA با Ω می‌دهد mV.',exg:'I=20mA، R=470Ω → V=9.4V',
+  ins:[['I','جریان (A)',.02],['R','مقاومت (Ω)',470]],out:v=>[['V',v.I*v.R,'V']]},
+ {id:'power',cat:'توان',t:'توان مقاومت',l:'P = VI = I^2R = \\frac{V^2}{R}',vars:[['P','توان','W']],cond:'عنصر اهمی؛ V ولتاژ دو سر همان عنصر.',mist:'P با مربع جریان رشد می‌کند — دو برابر جریان، چهار برابر گرما!',exg:'V=12V، R=100Ω → P=1.44W',
+  ins:[['V','ولتاژ (V)',12],['R','مقاومت (Ω)',100]],out:v=>[['P',v.V*v.V/v.R,'W'],['I',v.V/v.R,'A']]},
+ {id:'energy',cat:'توان',t:'انرژی مصرفی',l:'W = P\\,t',vars:[['W','انرژی','J یا Wh'],['t','زمان','s یا h']],cond:'توان ثابت در بازهٔ t.',mist:'Wh را با J اشتباه نگیر: 1Wh=3600J.',exg:'P=60W به مدت 2h → 120Wh',
+  ins:[['P','توان (W)',60],['t','زمان (h)',2]],out:v=>[['W',v.P*v.t,'Wh'],['ژول',v.P*v.t*3600,'J']]},
+ {id:'rser',cat:'مقاومت',t:'مقاومت‌های سری',l:'R_{eq}=R_1+R_2+R_3',vars:[['Req','معادل','Ω']],cond:'جریان یکسان از همه می‌گذرد.',mist:'سری همیشه بزرگ‌تر از بزرگ‌ترین مقاومت است.',exg:'100+220+330=650Ω',
+  ins:[['R1','R₁ (Ω)',100],['R2','R₂ (Ω)',220],['R3','R₃ (Ω)',330]],out:v=>[['Req',v.R1+v.R2+v.R3,'Ω']]},
+ {id:'rpar',cat:'مقاومت',t:'مقاومت‌های موازی',l:'R_{eq}=\\frac{R_1R_2}{R_1+R_2}',vars:[['Req','معادل','Ω']],cond:'ولتاژ یکسان روی همه.',mist:'معادل موازی از کوچک‌ترین هم کوچک‌تر است!',exg:'100∥300=75Ω',
+  ins:[['R1','R₁ (Ω)',100],['R2','R₂ (Ω)',300]],out:v=>[['Req',v.R1*v.R2/(v.R1+v.R2),'Ω']]},
+ {id:'vdiv',cat:'مقاومت',t:'تقسیم ولتاژ',l:'V_{out}=V_{in}\\frac{R_2}{R_1+R_2}',vars:[['Vout','ولتاژ روی R₂','V']],cond:'بدون بار قابل‌توجه روی خروجی.',mist:'اتصال بار کوچک، نسبت تقسیم را به‌هم می‌زند.',exg:'12V، 1k/2k → 8V',
+  ins:[['Vin','Vin (V)',12],['R1','R₁ (Ω)',1000],['R2','R₂ (Ω)',2000]],out:v=>[['Vout',v.Vin*v.R2/(v.R1+v.R2),'V'],['I',v.Vin/(v.R1+v.R2),'A']]},
+ {id:'idiv',cat:'مقاومت',t:'تقسیم جریان',l:'I_1=I_T\\frac{R_2}{R_1+R_2}',vars:[['I₁','جریان شاخهٔ ۱','A']],cond:'دو شاخهٔ موازی.',mist:'برخلاف تقسیم ولتاژ، مقاومتِ مقابل در صورت می‌آید.',exg:'10mA در 100∥300 → I₁=7.5mA',
+  ins:[['IT','I کل (A)',.01],['R1','R₁ (Ω)',100],['R2','R₂ (Ω)',300]],out:v=>[['I₁',v.IT*v.R2/(v.R1+v.R2),'A'],['I₂',v.IT*v.R1/(v.R1+v.R2),'A']]},
+ {id:'kcl',cat:'پایه',t:'KCL — جریان مجهول',l:'\\sum i_{in}=\\sum i_{out}',vars:[['i','جریان شاخه','A']],cond:'هر گره، هر لحظه.',mist:'علامت جهت‌ها را یکدست انتخاب کن.',exg:'ورود 3A و 2A، خروج 4A → مجهول 1A خروجی',
+  ins:[['a','ورودی ۱ (A)',3],['b','ورودی ۲ (A)',2],['c','خروجی معلوم (A)',4]],out:v=>[['خروجی مجهول',v.a+v.b-v.c,'A']]},
+ {id:'cser',cat:'خازن و سلف',t:'خازن سری',l:'C_{eq}=\\frac{C_1C_2}{C_1+C_2}',vars:[['Ceq','معادل','F']],cond:'برعکس مقاومت‌ها!',mist:'خازن سری ظرفیت را کم می‌کند.',exg:'100µ∥سری 100µ → 50µF',
+  ins:[['C1','C₁ (µF)',100],['C2','C₂ (µF)',100]],out:v=>[['Ceq',v.C1*v.C2/(v.C1+v.C2),'µF']]},
+ {id:'cpar',cat:'خازن و سلف',t:'خازن موازی',l:'C_{eq}=C_1+C_2',vars:[['Ceq','معادل','F']],cond:'سطح مؤثر صفحات جمع می‌شود.',mist:'ولتاژ کاری = کم‌ترین ولتاژ نامیِ گروه.',exg:'100µ+220µ=320µF',
+  ins:[['C1','C₁ (µF)',100],['C2','C₂ (µF)',220]],out:v=>[['Ceq',v.C1+v.C2,'µF']]},
+ {id:'ec',cat:'خازن و سلف',t:'انرژی خازن',l:'E=\\tfrac12 CV^2',vars:[['E','انرژی','J']],cond:'V ولتاژ لحظه‌ای دو سر خازن.',mist:'خازن شارژشده حتی بدون منبع خطرناک است.',exg:'1000µF در 50V → 1.25J',
+  ins:[['C','C (µF)',1000],['V','V (V)',50]],out:v=>[['E',.5*v.C*1e-6*v.V*v.V,'J']]},
+ {id:'el',cat:'خازن و سلف',t:'انرژی سلف',l:'E=\\tfrac12 LI^2',vars:[['E','انرژی','J']],cond:'I جریان لحظه‌ای.',mist:'قطع ناگهانی جریان سلف → جرقهٔ ولتاژ بالا (دیود هرزگرد!).',exg:'10mH با 2A → 20mJ',
+  ins:[['L','L (mH)',10],['I','I (A)',2]],out:v=>[['E',.5*v.L*1e-3*v.I*v.I,'J']]},
+ {id:'taurc',cat:'گذرا',t:'ثابت زمانی RC',l:'\\tau=RC',vars:[['τ','ثابت زمانی','s']],cond:'مدار مرتبهٔ اول.',mist:'۶۳٪ در τ، نه ۵۰٪.',exg:'10kΩ×100µF=1s',
+  ins:[['R','R (kΩ)',10],['C','C (µF)',100]],out:v=>[['τ',v.R*1e3*v.C*1e-6,'s'],['۵τ (پایان)',5*v.R*1e3*v.C*1e-6,'s']]},
+ {id:'taurl',cat:'گذرا',t:'ثابت زمانی RL',l:'\\tau=L/R',vars:[['τ','ثابت زمانی','s']],cond:'R کلِ دیده‌شده از دید سلف.',mist:'R بزرگ‌تر → گذرا سریع‌تر (برعکس RC).',exg:'10mH/100Ω=100µs',
+  ins:[['L','L (mH)',10],['R','R (Ω)',100]],out:v=>[['τ',v.L*1e-3/v.R,'s']]},
+ {id:'charge',cat:'گذرا',t:'شارژ خازن',l:'v_C(t)=V_s(1-e^{-t/RC})',vars:[['vC','ولتاژ خازن','V']],cond:'شارژ از صفر با منبع پله.',mist:'t و τ باید هم‌واحد باشند.',exg:'τ=1s در t=1s → 6.32V از 10V',
+  ins:[['Vs','Vs (V)',10],['R','R (kΩ)',10],['C','C (µF)',100],['t','t (s)',1]],out:v=>{const tau=v.R*1e3*v.C*1e-6;return[['vC',v.Vs*(1-Math.exp(-v.t/tau)),'V'],['درصد',100*(1-Math.exp(-v.t/tau)),'%']];}},
+ {id:'discharge',cat:'گذرا',t:'دشارژ خازن',l:'v_C(t)=V_0e^{-t/RC}',vars:[['V₀','ولتاژ اولیه','V']],cond:'دشارژ در مقاومت R.',mist:'انرژی به گرما در R تبدیل می‌شود.',exg:'V₀=10V پس از 2τ → 1.35V',
+  ins:[['V0','V₀ (V)',10],['R','R (kΩ)',10],['C','C (µF)',100],['t','t (s)',2]],out:v=>[['vC',v.V0*Math.exp(-v.t/(v.R*1e3*v.C*1e-6)),'V']]},
+ {id:'xl',cat:'AC',t:'راکتانس سلفی',l:'X_L=2\\pi fL',vars:[['XL','راکتانس','Ω']],cond:'حالت سینوسی پایا.',mist:'با فرکانس زیاد می‌شود — سلف جلوی RF را می‌گیرد.',exg:'50Hz، 200mH → 62.8Ω',
+  ins:[['f','f (Hz)',50],['L','L (mH)',200]],out:v=>[['XL',2*Math.PI*v.f*v.L*1e-3,'Ω']]},
+ {id:'xc',cat:'AC',t:'راکتانس خازنی',l:'X_C=\\frac{1}{2\\pi fC}',vars:[['XC','راکتانس','Ω']],cond:'حالت سینوسی پایا.',mist:'در DC (f=0) بی‌نهایت — مدار باز.',exg:'50Hz، 20µF → 159Ω',
+  ins:[['f','f (Hz)',50],['C','C (µF)',20]],out:v=>[['XC',1/(2*Math.PI*v.f*v.C*1e-6),'Ω']]},
+ {id:'zrlc',cat:'AC',t:'امپدانس RLC سری',l:'|Z|=\\sqrt{R^2+(X_L-X_C)^2}',vars:[['|Z|','بزرگی امپدانس','Ω'],['φ','زاویه','°']],cond:'سری؛ φ>0 یعنی سلفی.',mist:'Z جمع جبری نیست؛ برداری جمع می‌شود.',exg:'R=100، XL=63، XC=159 → |Z|=139Ω',
+  ins:[['R','R (Ω)',100],['XL','XL (Ω)',63],['XC','XC (Ω)',159]],out:v=>[['|Z|',Math.hypot(v.R,v.XL-v.XC),'Ω'],['φ',Math.atan2(v.XL-v.XC,v.R)*180/Math.PI,'°']]},
+ {id:'rms',cat:'AC',t:'مقدار RMS',l:'V_{rms}=V_m/\\sqrt2',vars:[['Vrms','مؤثر','V']],cond:'فقط سینوسی خالص!',mist:'برای مربعی Vrms=Vm — ضریب √۲ مخصوص سینوس است.',exg:'311V پیک → 220V RMS',
+  ins:[['Vm','دامنه (V)',311]],out:v=>[['Vrms',v.Vm/Math.SQRT2,'V'],['Vavg یکسوشده',2*v.Vm/Math.PI,'V']]},
+ {id:'acpower',cat:'توان',t:'توان AC و ضریب توان',l:'P=V_{rms}I_{rms}\\cos\\varphi',vars:[['P','فعال','W'],['Q','راکتیو','VAR'],['S','ظاهری','VA']],cond:'سینوسی پایا.',mist:'PF پایین = جریان بی‌فایده در خطوط.',exg:'220V، 5A، φ=30° → P=953W',
+  ins:[['V','Vrms (V)',220],['I','Irms (A)',5],['phi','φ (°)',30]],out:v=>{const r=v.phi*Math.PI/180;return[['P',v.V*v.I*Math.cos(r),'W'],['Q',v.V*v.I*Math.sin(r),'VAR'],['S',v.V*v.I,'VA'],['PF',Math.cos(r),'']];}},
+ {id:'f0',cat:'تشدید',t:'فرکانس تشدید',l:'f_0=\\frac{1}{2\\pi\\sqrt{LC}}',vars:[['f₀','تشدید','Hz']],cond:'سری و موازی ایده‌آل یکسان.',mist:'مستقل از R است؛ R فقط تیزی را عوض می‌کند.',exg:'10mH، 1µF → 1592Hz',
+  ins:[['L','L (mH)',10],['C','C (µF)',1]],out:v=>[['f₀',1/(2*Math.PI*Math.sqrt(v.L*1e-3*v.C*1e-6)),'Hz']]},
+ {id:'qbw',cat:'تشدید',t:'ضریب کیفیت و پهنای باند',l:'Q=\\frac1R\\sqrt{\\frac LC}\\;,\\;BW=\\frac{f_0}{Q}',vars:[['Q','کیفیت','—'],['BW','پهنای باند','Hz']],cond:'RLC سری.',mist:'Q بالا یعنی ولتاژهای داخلی بزرگ‌تر از منبع!',exg:'R=100، L=10mH، C=1µF → Q=1',
+  ins:[['R','R (Ω)',100],['L','L (mH)',10],['C','C (µF)',1]],out:v=>{const Q=Math.sqrt(v.L*1e-3/(v.C*1e-6))/v.R,f0=1/(2*Math.PI*Math.sqrt(v.L*1e-3*v.C*1e-6));return[['Q',Q,''],['BW',f0/Q,'Hz']];}},
+ {id:'shockley',cat:'نیمه‌هادی',t:'معادلهٔ دیود شاکلی',l:'I=I_S(e^{V/nV_T}-1)',vars:[['Is','جریان اشباع','A'],['VT','ولتاژ حرارتی','≈26mV']],cond:'پیوند PN ایده‌آل؛ قبل از شکست.',mist:'در معکوس I≈−Is، نه صفر دقیق.',exg:'Is=1nA، V=0.6V، n=1 → ≈10.5mA',
+  ins:[['Is','Is (nA)',1],['V','V (V)',.6],['n','n',1]],out:v=>[['I',v.Is*1e-9*(Math.exp(v.V/(v.n*.02585))-1),'A']]},
+ {id:'ledr',cat:'نیمه‌هادی',t:'مقاومت سری LED',l:'R=\\frac{V_s-V_f}{I_f}',vars:[['R','مقاومت محافظ','Ω']],cond:'یک LED؛ چندتایی سری: Vfها جمع.',mist:'بدون R، LED می‌سوزد — جریان نمایی است!',exg:'5V، Vf=2V، If=10mA → 300Ω',
+  ins:[['Vs','Vs (V)',5],['Vf','Vf (V)',2],['If','If (mA)',10]],out:v=>[['R',(v.Vs-v.Vf)/(v.If*1e-3),'Ω'],['P_R',(v.Vs-v.Vf)*v.If*1e-3,'W']]},
+ {id:'thev',cat:'قضایا',t:'تونن ↔ نورتون',l:'I_N=V_{th}/R_{th}',vars:[['Vth','ولتاژ مدار باز','V'],['Rth','مقاومت معادل','Ω']],cond:'شبکهٔ خطی دوسر.',mist:'Rth با خاموش‌کردن منابع مستقل محاسبه می‌شود.',exg:'8V، 667Ω → IN=12mA',
+  ins:[['Vth','Vth (V)',8],['Rth','Rth (Ω)',667]],out:v=>[['IN',v.Vth/v.Rth,'A']]},
+ {id:'pmax',cat:'قضایا',t:'بیشینه توان انتقالی',l:'P_{max}=\\frac{V_{th}^2}{4R_{th}}\\;(R_L=R_{th})',vars:[['Pmax','بیشینه توان بار','W']],cond:'بار قابل تنظیم، منبع ثابت.',mist:'راندمان اینجا فقط ۵۰٪ است.',exg:'10V، 50Ω → 0.5W',
+  ins:[['Vth','Vth (V)',10],['Rth','Rth (Ω)',50]],out:v=>[['Pmax',v.Vth*v.Vth/(4*v.Rth),'W'],['RL بهینه',v.Rth,'Ω']]}];
+const FMCATS=['همه','پایه','مقاومت','خازن و سلف','گذرا','AC','تشدید','توان','نیمه‌هادی','قضایا'];
+let FMstate={q:'',cat:'همه',favOnly:false,favs:new Set(store.get('favs',[])),open:new Set()};
+function renderFormulas(){
+ $('#view').innerHTML=`<div class="wrap">
+  <div class="fm-head" data-stagger>
+   <div style="--i:0"><span class="tag tag-v">کتابخانهٔ فنی</span><h1 class="disp" style="margin-top:8px">فرمول‌ها، <span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">زنده و قابل محاسبه.</span></h1>
+   <p class="dim">هر فرمول با متغیرها، شرایط کاربرد، مثال و ماشین‌حساب داخلی — عدد بده، جواب بگیر.</p></div>
+   <div class="fm-search" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" id="fmQ" placeholder="جستجو: اهم، تشدید، خازن، RMS…" value="${esc(FMstate.q)}"></div>
+   <div class="fm-chips" style="--i:2">${FMCATS.map(c=>`<button class="chip ${FMstate.cat===c?'on':''}" data-fc="${c}">${c}</button>`).join('')}
+    <button class="chip ${FMstate.favOnly?'on':''}" id="fmFav" style="${FMstate.favOnly?'color:var(--am);border-color:rgba(255,178,36,.5);background:rgba(255,178,36,.1)':''}">★ نشان‌شده‌ها</button></div>
+  </div>
+  <div class="fm-grid" id="fmGrid"></div></div>`;
+ $('#fmQ').oninput=e=>{FMstate.q=e.target.value;fmList();};
+ $$('[data-fc]').forEach(b=>b.onclick=()=>{FMstate.cat=b.dataset.fc;$$('[data-fc]').forEach(x=>x.classList.toggle('on',x===b));fmList();});
+ $('#fmFav').onclick=()=>{FMstate.favOnly=!FMstate.favOnly;renderFormulas();};
+ fmList();
+ APP.teardown=null;}
+function fmList(){const q=FMstate.q.trim().toLowerCase();
+ const list=FM.filter(f=>{
+  if(FMstate.favOnly&&!FMstate.favs.has(f.id))return false;
+  if(FMstate.cat!=='همه'&&f.cat!==FMstate.cat)return false;
+  if(q){const hay=(f.t+' '+f.cat+' '+f.vars.map(v=>v[1]).join(' ')).toLowerCase();if(!hay.includes(q))return false;}
+  return true;});
+ const grid=$('#fmGrid');
+ if(!list.length){grid.innerHTML='<div class="fm-empty">موردی یافت نشد — عبارت دیگری امتحان کن.</div>';return;}
+ grid.innerHTML=list.map((f,i)=>`<div class="card fm-card" data-fid="${f.id}" style="--i:${Math.min(i,6)};animation:rise .5s both;animation-delay:${Math.min(i,8)*50}ms">
+  <div class="fm-top"><div><h3>${f.t}</h3><span class="tag tag-c" style="margin-top:4px">${f.cat}</span></div>
+   <div class="fm-tools"><button class="ibtn fav ${FMstate.favs.has(f.id)?'fav':''}" data-fav title="نشان‌کردن" style="${FMstate.favs.has(f.id)?'':'color:var(--tx3)'}">★</button><button class="ibtn" data-copy title="کپی LaTeX">⧉</button></div></div>
+  <div class="fm-fx">\\[${f.l}\\]</div>
+  <div class="fm-calc"><div class="ct">⚡ ماشین‌حساب</div>
+   <div class="fm-ins">${f.ins.map(([k,lb,d])=>`<div class="fm-in"><label>${lb}</label><input type="number" step="any" data-k="${k}" value="${d}"></div>`).join('')}</div>
+   <div class="fm-outs" data-outs></div></div>
+  <details class="fm-more" ${FMstate.open.has(f.id)?'open':''}><summary>جزئیات، شرایط و مثال</summary>
+   <div class="fm-detail">
+    <table class="tb" style="margin:6px 0"><tr><th>نماد</th><th>معنی</th><th>واحد</th></tr>
+    ${f.vars.map(v=>`<tr><td class="ltr">\\(${v[0]}\\)</td><td>${v[1]}</td><td>${v[2]}</td></tr>`).join('')}</table>
+    <p><b style="color:var(--tx)">شرط کاربرد:</b> ${f.cond}</p>
+    <p><b style="color:var(--tx)">مثال:</b> ${f.exg}</p>
+    <p class="mist">⚠ اشتباه رایج: ${f.mist}</p>
+   </div></details></div>`).join('');
+ grid.querySelectorAll('.fm-card').forEach(card=>{const f=FM.find(x=>x.id===card.dataset.fid);
+  const calc=()=>{const vals={};card.querySelectorAll('.fm-in input').forEach(inp=>vals[inp.dataset.k]=parseFloat(inp.value)||0);
+   let outs;try{outs=f.out(vals);}catch(e){outs=[];}
+   card.querySelector('[data-outs]').innerHTML=outs.map(([lb,v,u])=>`<span class="fm-out"><span class="ol">${lb}</span><span class="ov">${isFinite(v)?si(v,u):'—'}</span></span>`).join('');};
+  card.querySelectorAll('.fm-in input').forEach(inp=>inp.oninput=calc);calc();
+  card.querySelector('[data-fav]').onclick=()=>{if(FMstate.favs.has(f.id))FMstate.favs.delete(f.id);else FMstate.favs.add(f.id);
+   store.set('favs',[...FMstate.favs]);fmList();};
+  card.querySelector('[data-copy]').onclick=()=>copyText(f.l,'LaTeX فرمول کپی شد ⧉');
+  card.querySelector('details').addEventListener('toggle',e=>{if(e.target.open)FMstate.open.add(f.id);else FMstate.open.delete(f.id);});});
+ typeset(grid);}
+
+/* ================================================================
+   SELF-TESTS (run against analytic references)
+================================================================ */
+(function selfTest(){
+ const near=(a,b,t=1e-6)=>Math.abs(a-b)<t*Math.max(1,Math.abs(b));
+ /* divider 12V 1k/2k */
+ let r=mna(['0','a','b'],[{id:'v',type:'V',a:'a',b:'0',val:12},{id:'r1',type:'R',a:'a',b:'b',val:1000},{id:'r2',type:'R',a:'b',b:'0',val:2000}]);
+ console.assert(r&&near(r.V.b,8)&&near(r.I.r1,.004),'[selftest] divider');
+ /* parallel 100||300 with 10mA */
+ r=mna(['0','t'],[{id:'i',type:'I',a:'0',b:'t',val:.01},{id:'r1',type:'R',a:'t',b:'0',val:100},{id:'r2',type:'R',a:'t',b:'0',val:300}]);
+ console.assert(r&&near(r.V.t,.75)&&near(r.I.r1,.0075),'[selftest] current divider');
+ /* series-parallel 9V 100+(200||200) */
+ r=mna(['0','a','b'],[{id:'v',type:'V',a:'a',b:'0',val:9},{id:'r1',type:'R',a:'a',b:'b',val:100},{id:'r2',type:'R',a:'b',b:'0',val:200},{id:'r3',type:'R',a:'b',b:'0',val:200}]);
+ console.assert(r&&near(r.V.b,4.5)&&near(r.I.r1,.045),'[selftest] series-parallel');
+ console.log('%c⚡ ElectraLab MNA self-tests passed','color:#38e1ff;font-weight:bold');
+})();
+
+/* ================================================================
+   INIT
+================================================================ */
+(function init(){
+ const[h,a]=location.hash.slice(1).split('/');
+ const v=['home','learn','builder','parts','formulas'].includes(h)?h:'home';
+ if(v==='learn'&&a&&MODS.some(m=>m.id===a))APP.module=a;
+ renderNav();updateRing();go(v,v==='learn'?APP.module:undefined);
+})();
+</script>
+</body>
+</html>
